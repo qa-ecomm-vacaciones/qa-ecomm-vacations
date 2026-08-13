@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestión de Vacaciones QA - eComm Aeromexico</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f0f2f5;color:#1a1a2e;}
+.header{background:linear-gradient(135deg,#1a237e 0%,#283593 100%);color:white;padding:20px 30px;display:flex;justify-content:space-between;align-items:center;}
+.header h1{font-size:1.4em;}
+.header .user-info{font-size:0.85em;opacity:0.9;}
+.nav{background:#283593;padding:0 30px;display:flex;gap:0;}
+.nav button{background:none;border:none;color:rgba(255,255,255,0.7);padding:12px 20px;cursor:pointer;font-size:0.9em;border-bottom:3px solid transparent;transition:all 0.2s;}
+.nav button.active,.nav button:hover{color:white;border-bottom-color:#ffc107;background:rgba(255,255,255,0.1);}
+.container{max-width:1400px;margin:20px auto;padding:0 20px;}
+.panel{display:none;}.panel.active{display:block;}
+.btn-sm{background:#e8eaf6;border:1px solid #c5cae9;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:0.85em;}
+.btn-sm:hover{background:#c5cae9;}
+.btn-primary{background:#1a237e;color:white;border:none;padding:10px 20px;border-radius:5px;cursor:pointer;font-size:0.9em;}
+.btn-primary:hover{background:#283593;}
+.btn-success{background:#2e7d32;color:white;border:none;padding:10px 20px;border-radius:5px;cursor:pointer;font-size:0.9em;}
+.btn-success:hover{background:#388e3c;}
+.btn-success:disabled{background:#a5d6a7;cursor:not-allowed;}
+.btn-secondary{background:#546e7a;color:white;border:none;padding:10px 20px;border-radius:5px;cursor:pointer;font-size:0.9em;}
+.btn-secondary:disabled{background:#b0bec5;cursor:not-allowed;}
+.form-card{background:white;padding:25px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08);max-width:700px;}
+.form-row{display:flex;align-items:center;margin:12px 0;gap:10px;}
+.form-row label{min-width:180px;font-weight:600;font-size:0.9em;}
+.form-row select,.form-row input,.form-row textarea{flex:1;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:0.9em;}
+.info-text{font-size:0.9em;color:#555;}
+.stats-bar{display:flex;gap:15px;margin:10px 0;flex-wrap:wrap;}
+.stat-chip{background:white;padding:8px 15px;border-radius:20px;font-size:0.82em;box-shadow:0 1px 3px rgba(0,0,0,0.1);}
+.stat-chip.danger{background:#ffebee;border:1px solid #f44336;}
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.rule-card{background:white;padding:20px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+.rule-card ul{margin-left:20px;font-size:0.88em;line-height:1.8;}
+.history-table{width:100%;border-collapse:collapse;background:white;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);font-size:0.82em;}
+.history-table th{background:#1a237e;color:white;padding:10px 8px;text-align:left;}
+.history-table td{padding:8px;border-bottom:1px solid #eee;}
+.cal-table{width:100%;border-collapse:collapse;font-size:0.75em;background:white;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+.cal-table th{background:#020C41;color:white;padding:6px 4px;text-align:center;min-width:28px;position:sticky;top:0;}
+.cal-table td{padding:4px;text-align:center;border:1px solid #ddd;}
+.cal-table td.name-cell{text-align:left;padding-left:8px;font-weight:500;white-space:nowrap;position:sticky;left:0;background:white;min-width:250px;z-index:1;}
+.cal-table tr:hover td{background:#f5f5f5;}
+.cal-table tr:hover td.name-cell{background:#e8eaf6;}
+.cal-table tr.total-row td{background:#fff !important;color:#333;}
+.cal-table tr.total-row:hover td{background:#fff !important;}
+.cal-v{background:#c8e6c9 !important;color:#2e7d32;font-weight:bold;}
+.cal-r{background:#FEE390 !important;color:#5d4037;font-weight:bold;}
+.cal-blocked{background:#e3f2fd !important;color:#1565c0;}
+.cal-feriado{background:#fce4ec !important;color:#c62828;}
+.cal-table thead th.cal-blocked{background:#020C41 !important;color:#fff;}
+.cal-table thead th.cal-feriado{background:#020C41 !important;color:#fff;}
+.cal-weekend{background:#f0f0f0 !important;color:#333;}
+.cal-table thead th.cal-weekend{background:#020C41 !important;color:#fff;}
+.cal-today{background:#FD8C92 !important;color:#fff !important;}
+.cal-table thead th.cal-today{background:#FD8C92 !important;color:#fff;}
+.cal-over{background:#ff8a80 !important;color:white;font-weight:bold;}
+.cal-table tbody td{border:1px solid #ddd !important;}
+.header-tag{display:inline-block;font-size:0.6em;font-weight:normal;padding:1px 3px;border-radius:2px;line-height:1.2;margin-top:2px;}
+.fer-tag{background:#fff9c4;color:#b71c1c;}
+.blk-tag{background:#ffcdd2;color:#c62828;}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:15px;}
+.team-card{background:white;padding:15px;border-radius:8px;box-shadow:0 2px 4px rgba(0,0,0,0.08);border-left:4px solid #1a237e;}
+.team-card h4{color:#1a237e;margin-bottom:5px;}
+.team-card .role{font-size:0.75em;color:#666;background:#e8eaf6;padding:2px 8px;border-radius:10px;display:inline-block;margin-bottom:5px;}
+.validation-ok{background:#e8f5e9;border:1px solid #4caf50;padding:10px;border-radius:5px;}
+.validation-warn{background:#fff3e0;border:1px solid #ff9800;padding:10px;border-radius:5px;}
+.validation-err{background:#ffebee;border:1px solid #f44336;padding:10px;border-radius:5px;}
+.dp-table{width:100%;border-collapse:collapse;font-size:0.8em;}
+.dp-table th{padding:4px;text-align:center;color:#666;font-weight:normal;}
+.dp-table td{padding:4px;text-align:center;cursor:pointer;border-radius:4px;}
+.dp-table td:hover{background:#c5cae9;}
+.dp-table td.dp-selected{background:#1a237e;color:white;font-weight:bold;}
+.dp-table td.dp-blocked{background:#e1bee7;color:#6a1b9a;cursor:not-allowed;font-size:0.7em;}
+.dp-table td.dp-weekend{color:#999;}
+.dp-table td.dp-feriado{background:#fff9c4;color:#b71c1c;cursor:not-allowed;}
+.dp-table td.dp-empty{cursor:default;}
+.dp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.dp-header button{background:none;border:none;cursor:pointer;font-size:1.2em;padding:2px 8px;}
+.dp-header span{font-weight:bold;font-size:0.9em;}
+.sync-status{font-size:0.75em;padding:3px 8px;border-radius:10px;margin-left:10px;}
+.sync-ok{background:#c8e6c9;color:#2e7d32;}
+.sync-err{background:#ffcdd2;color:#c62828;}
+@media(max-width:900px){.rules-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div style="display:flex;align-items:center;gap:15px">
+    <img src="logo.jpg" alt="Logo" style="height:50px;border-radius:8px" onerror="this.style.display='none'">
+    <div><h1>Gestión de Vacaciones QA - eCommerce</h1><div class="user-info">Administrador: Irma Anet Gudiño Martinez</div></div>
+  </div>
+  <div style="text-align:right;font-size:0.8em;opacity:0.8">
+    <div id="currentDate"></div>
+    <div>Head Manager: Beatriz Adriana Perez Carballo</div>
+    <div id="syncStatus"></div>
+  </div>
+</div>
+<div class="nav">
+  <button class="active" onclick="showPanel('calendar')">Calendario</button>
+  <button onclick="showPanel('request')">Nueva Solicitud</button>
+  <button onclick="showPanel('blocked')">Bloqueados</button>
+  <button onclick="showPanel('rules')">Reglas</button>
+  <button onclick="showPanel('team')">Equipo</button>
+  <button onclick="showPanel('history')">Historial</button>
+</div>
+<div class="container">
+<div class="panel active" id="panel-calendar">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:15px 0">
+    <h2>Calendario de Vacaciones</h2>
+    <div><button onclick="changeMonth(-1)" class="btn-sm">&#9664; Anterior</button><span id="calendarMonth" style="font-weight:bold;margin:0 15px;font-size:1.1em"></span><button onclick="changeMonth(1)" class="btn-sm">Siguiente &#9654;</button></div>
+  </div>
+  <div class="stats-bar" id="monthStats"></div>
+  <div style="display:flex;gap:15px;align-items:flex-start">
+    <div id="calendarGrid" style="overflow-x:auto;flex:1"></div>
+    <div id="monthVacPanel" style="min-width:220px;max-width:260px;background:white;border-radius:8px;padding:12px;box-shadow:0 2px 6px rgba(0,0,0,0.08);font-size:0.82em;max-height:500px;overflow-y:auto"></div>
+  </div>
+  <div style="margin-top:10px;font-size:0.8em">
+    <span style="background:#4caf50;color:white;padding:2px 8px;border-radius:3px">V</span> Vacaciones
+    <span style="background:#FEE390;color:#5d4037;padding:2px 8px;border-radius:3px;margin-left:10px">R</span> Reposición
+    <span style="background:#035CF7;color:white;padding:2px 8px;border-radius:3px;margin-left:10px">X</span> Bloqueado
+    <span style="background:#E6006A;color:white;padding:2px 8px;border-radius:3px;margin-left:10px">F</span> Feriado
+    <span style="background:#f0f0f0;padding:2px 8px;border-radius:3px;margin-left:10px">Fin de semana</span>
+    <span style="background:#FD8C92;color:white;padding:2px 8px;border-radius:3px;margin-left:10px">Hoy</span>
+  </div>
+</div>
+<div class="panel" id="panel-request">
+  <h2 style="margin:15px 0">Nueva Solicitud de Vacaciones</h2>
+  <div class="form-card">
+    <div class="form-row"><label>Solicitante:</label><select id="reqPerson" onchange="updateChapterLead()"><option value="">-- Seleccionar --</option></select></div>
+    <div class="form-row"><label>Célula / POD:</label><span id="reqCelula" class="info-text">-</span></div>
+    <div class="form-row"><label>Chapter Lead aprobador:</label><span id="reqChapter" class="info-text">-</span></div>
+    <div class="form-row"><label>Fechas solicitadas:</label><div style="flex:1"><div id="selectedDatesDisplay" style="margin-bottom:8px;min-height:24px;font-size:0.85em;color:#1a237e;font-weight:500"></div><div id="datePicker" style="background:#f5f5f5;border-radius:8px;padding:10px;border:1px solid #ddd"></div><input type="hidden" id="reqDates"></div></div>
+    <div class="form-row"><label>Tipo:</label><select id="reqType"><option value="V">Vacaciones</option><option value="R">Reposición</option><option value="F">Día flotante</option></select></div>
+    <div class="form-row"><label>Backup asignado:</label><select id="reqBackup"><option value="">-- Seleccionar --</option></select></div>
+    <div class="form-row"><label>Comentarios:</label><textarea id="reqComments" rows="2" placeholder="Opcional"></textarea></div>
+    <div id="validationResult" style="margin:10px 0"></div>
+    <div style="display:flex;gap:10px;margin-top:15px">
+      <button class="btn-primary" onclick="validateRequest()">Validar</button>
+      <button class="btn-success" onclick="generateEmail()" id="btnEmail" disabled>Generar correo</button>
+      <button class="btn-secondary" onclick="saveRequest()" id="btnSave" disabled>Guardar</button>
+    </div>
+  </div>
+</div>
+<div class="panel" id="panel-blocked">
+  <h2 style="margin:15px 0">Fechas Bloqueadas</h2>
+  <div class="form-card" style="max-width:900px">
+    <p style="font-size:0.85em;color:#555;margin-bottom:15px">Administra las fechas en las que no se autorizan vacaciones (releases, hot sale, buen fin, etc). Los cambios se sincronizan con el Sheet y se reflejan en el calendario.</p>
+    <div style="display:flex;gap:8px;margin-bottom:15px;flex-wrap:wrap;align-items:center">
+      <input type="date" id="newBlockedDate" style="padding:8px;border:1px solid #ccc;border-radius:4px">
+      <input type="text" id="newBlockedReason" placeholder="Motivo (ej: Hot Sale, Release)" style="padding:8px;border:1px solid #ccc;border-radius:4px;width:220px">
+      <button class="btn-primary" onclick="addBlockedDate()">+ Agregar fecha</button>
+      <button class="btn-sm" onclick="resetBlockedDates()" style="margin-left:auto;color:#c62828" title="Restaurar las fechas bloqueadas originales del codigo">Restaurar originales</button>
+    </div>
+    <div id="blockedList"></div>
+  </div>
+</div>
+<div class="panel" id="panel-rules">
+  <h2 style="margin:15px 0">Reglas</h2>
+  <div class="rules-grid">
+    <div class="rule-card"><h3>Reglas activas</h3><ul>
+      <li>Máximo <strong>4 personas</strong> por día</li>
+      <li>Solicitar con al menos <strong>15 días</strong> de anterioridad</li>
+      <li>No Vo.Bo. en feriados, hot sale, buen fin, release</li>
+      <li><strong>1-2 días después del release</strong> como buffer</li>
+      <li>Vo.Bo. de <strong>Chapter Leads</strong> con CC a Beatriz</li>
+      <li>Día flotante requiere OK del Chapter</li>
+      <li>Si excede 4: soporte Domain/Chapter Lead</li>
+    </ul></div>
+    <div class="rule-card"><h3>Feriados MX</h3><div id="feriadosList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px"></div></div>
+  </div>
+</div>
+<div class="panel" id="panel-team"><h2 style="margin:15px 0">Equipo QA eCommerce</h2><div id="teamGrid"></div></div>
+<div class="panel" id="panel-history">
+  <h2 style="margin:15px 0">Historial de Solicitudes</h2>
+  <button class="btn-sm" onclick="exportHistory()">Exportar CSV</button>
+  <table class="history-table" style="margin-top:10px"><thead><tr><th>Fecha</th><th>Solicitante</th><th>Días</th><th>Tipo</th><th>Backup</th><th>Chapter</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="historyBody"></tbody></table>
+</div>
+</div>
+<script>
+// ===== CONFIG =====
+const SHEETS_API = 'https://script.google.com/macros/s/AKfycbxTUs3OIqjjVi6pqAp8j_7ttSZHmnRJfTSYqkrNa5iFfMdGZAzWjfDVaXW3voBqRbp0/exec';
+const MAX_PER_DAY = 4;
+const MIN_ADVANCE_DAYS = 15;
+const HEAD_EMAIL = "bperezca@aeromexico.com";
+let currentMonth = new Date().getMonth();
+let currentYear = new Date().getFullYear();
+
+// ===== DATOS COMPARTIDOS (editar aqui para actualizar vacaciones) =====
+let VACATIONS = [
+  // === EVELYN VANESSA HERNANDEZ LUNA - Backup: Yahaira Lizbeth Gutierrez Valenzuela ===
+  {date:"2026-04-17",person:"Evelyn Vanessa Hernandez Luna",type:"V",backup:"Yahaira Lizbeth Gutierrez Valenzuela"},
+  {date:"2026-04-20",person:"Evelyn Vanessa Hernandez Luna",type:"V",backup:"Yahaira Lizbeth Gutierrez Valenzuela"},
+  // === ALBERTO GONZALEZ AGUILAR - Backup: TBD ===
+  {date:"2026-04-30",person:"Alberto Gonzalez Aguilar",type:"V",backup:""},
+  // === ARIANA MENDOZA OSORIO - Backup: Violeta Troncoso / Alberto Gonzalez ===
+  {date:"2026-04-30",person:"Ariana Mendoza Osorio",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-05-04",person:"Ariana Mendoza Osorio",type:"V",backup:"Alberto Gonzalez Aguilar"},
+  {date:"2026-05-05",person:"Ariana Mendoza Osorio",type:"V",backup:"Alberto Gonzalez Aguilar"},
+  {date:"2026-05-06",person:"Ariana Mendoza Osorio",type:"V",backup:"Alberto Gonzalez Aguilar"},
+  // === JANETH PEREZ PREZA - Backup: Mayra (no en TEAM, se deja vacio) ===
+  {date:"2026-04-22",person:"Janeth Perez Preza",type:"V",backup:""},
+  {date:"2026-04-24",person:"Janeth Perez Preza",type:"V",backup:""},
+  {date:"2026-04-27",person:"Janeth Perez Preza",type:"V",backup:""},
+  {date:"2026-04-28",person:"Janeth Perez Preza",type:"V",backup:""},
+  {date:"2026-04-30",person:"Janeth Perez Preza",type:"V",backup:""},
+  // === IRMA PATRICIA CONTRERAS CEJA - Backup: Eduardo Colin Hernandez ===
+  {date:"2026-04-20",person:"Irma Patricia Contreras Ceja",type:"V",backup:"Eduardo Colin Hernandez"},
+  {date:"2026-04-28",person:"Irma Patricia Contreras Ceja",type:"V",backup:"Eduardo Colin Hernandez"},
+  {date:"2026-04-29",person:"Irma Patricia Contreras Ceja",type:"V",backup:"Eduardo Colin Hernandez"},
+  {date:"2026-04-30",person:"Irma Patricia Contreras Ceja",type:"V",backup:"Eduardo Colin Hernandez"},
+  // === LUIS ALBERTO ROMAN PINA - Backup: Irma Anet Gudino Martinez ===
+  {date:"2026-05-07",person:"Luis Alberto Roman Pina",type:"V",backup:"Irma Anet Gudino Martinez"},
+  {date:"2026-05-08",person:"Luis Alberto Roman Pina",type:"V",backup:"Irma Anet Gudino Martinez"},
+  // === JULIO GOVANY HERNANDEZ VILLEGAZ - Backup: Yahaira Lizbeth Gutierrez Valenzuela ===
+  {date:"2026-05-15",person:"Julio Govany Hernandez Villegaz",type:"R",backup:"Yahaira Lizbeth Gutierrez Valenzuela"},
+  {date:"2026-05-18",person:"Julio Govany Hernandez Villegaz",type:"R",backup:"Yahaira Lizbeth Gutierrez Valenzuela"},
+  // === IRMA ANET GUDINO MARTINEZ - Backup: Violeta Troncoso Reyes ===
+  {date:"2026-05-26",person:"Irma Anet Gudino Martinez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-05-27",person:"Irma Anet Gudino Martinez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-05-28",person:"Irma Anet Gudino Martinez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-05-29",person:"Irma Anet Gudino Martinez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-06-01",person:"Irma Anet Gudino Martinez",type:"V",backup:"Violeta Troncoso Reyes"},
+  // === ALBERTO GONZALEZ AGUILAR - Backup: Raul (no en TEAM) ===
+  {date:"2026-05-15",person:"Alberto Gonzalez Aguilar",type:"V",backup:""},
+  {date:"2026-05-22",person:"Alberto Gonzalez Aguilar",type:"V",backup:""},
+  {date:"2026-05-25",person:"Alberto Gonzalez Aguilar",type:"V",backup:""},
+  {date:"2026-05-29",person:"Alberto Gonzalez Aguilar",type:"V",backup:""},
+  // === EDUARDO COLIN HERNANDEZ - Backup: Mayra (no en TEAM) ===
+  {date:"2026-05-25",person:"Eduardo Colin Hernandez",type:"V",backup:""},
+  {date:"2026-05-26",person:"Eduardo Colin Hernandez",type:"V",backup:""},
+  {date:"2026-05-27",person:"Eduardo Colin Hernandez",type:"V",backup:""},
+  {date:"2026-05-28",person:"Eduardo Colin Hernandez",type:"V",backup:""},
+  {date:"2026-05-29",person:"Eduardo Colin Hernandez",type:"V",backup:""},
+  {date:"2026-06-01",person:"Eduardo Colin Hernandez",type:"V",backup:""},
+  {date:"2026-06-02",person:"Eduardo Colin Hernandez",type:"V",backup:""},
+  // === CRISTIAN MIGUEL HERNANDEZ MEJIA - Backup: Raul (no en TEAM) ===
+  {date:"2026-06-03",person:"Christian Miguel Hernandez Mejia",type:"V",backup:""},
+  // === RAUL MENECES (no en TEAM - se usa nombre aproximado) ===
+  {date:"2026-06-17",person:"Raul Meneces",type:"V",backup:"Alberto Gonzalez Aguilar"},
+  {date:"2026-06-18",person:"Raul Meneces",type:"V",backup:"Alberto Gonzalez Aguilar"},
+  {date:"2026-06-19",person:"Raul Meneces",type:"V",backup:"Christian Miguel Hernandez Mejia"},
+  {date:"2026-06-22",person:"Raul Meneces",type:"V",backup:"Christian Miguel Hernandez Mejia"},
+  {date:"2026-08-25",person:"Raul Meneces",type:"V",backup:"Alberto Gonzalez Aguilar"},
+  {date:"2026-09-28",person:"Raul Meneces",type:"V",backup:"Christian Miguel Hernandez Mejia"},
+  {date:"2026-09-29",person:"Raul Meneces",type:"V",backup:"Christian Miguel Hernandez Mejia"},
+  {date:"2026-09-30",person:"Raul Meneces",type:"V",backup:"Christian Miguel Hernandez Mejia"},
+  // === ADRIANA SOLIS REBOLLEDO - Backup: Irma Anet Gudino Martinez ===
+  {date:"2026-07-03",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
+  {date:"2026-07-24",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
+  {date:"2026-08-05",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
+  {date:"2026-08-06",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
+  {date:"2026-08-07",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
+  {date:"2026-08-10",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
+  {date:"2026-08-11",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
+  {date:"2026-08-12",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
+  {date:"2026-08-13",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
+  {date:"2026-08-14",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
+  // === EVELYN VANESSA HERNANDEZ LUNA - Backup: Yahaira/Violeta ===
+  {date:"2026-06-18",person:"Evelyn Vanessa Hernandez Luna",type:"V",backup:"Yahaira Lizbeth Gutierrez Valenzuela"},
+  {date:"2026-07-03",person:"Evelyn Vanessa Hernandez Luna",type:"V",backup:"Violeta Troncoso Reyes"},
+  // === ERIKA LARA MENDEZ - Backup: Violeta Troncoso Reyes ===
+  {date:"2026-06-19",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-07-06",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-07-17",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-07-30",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-07-31",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-03",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-04",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-05",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-06",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-07",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-10",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-11",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
+  // === RICARDO ERICK ORTEGA RAMOS - Backup: Veronica Patricia Alpizar Gonzalez ===
+  {date:"2026-06-12",person:"Ricardo Erick Ortega Ramos",type:"V",backup:"Veronica Patricia Alpizar Gonzalez"},
+  {date:"2026-06-19",person:"Ricardo Erick Ortega Ramos",type:"V",backup:"Veronica Patricia Alpizar Gonzalez"},
+  // === JANETH PEREZ PREZA - Backup: Julio Govany ===
+  {date:"2026-06-22",person:"Janeth Perez Preza",type:"V",backup:"Julio Govany Hernandez Villegaz"},
+  {date:"2026-07-03",person:"Janeth Perez Preza",type:"V",backup:"Julio Govany Hernandez Villegaz"},
+  {date:"2026-07-06",person:"Janeth Perez Preza",type:"V",backup:"Julio Govany Hernandez Villegaz"},
+  // === JULIO GOVANY HERNANDEZ VILLEGAZ - Backup: Violeta Troncoso Reyes ===
+  {date:"2026-07-15",person:"Julio Govany Hernandez Villegaz",type:"R",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-07-17",person:"Julio Govany Hernandez Villegaz",type:"R",backup:"Violeta Troncoso Reyes"},
+  // === INGRYD PAMELA SANCHEZ GONZALEZ - Backup: Violeta Troncoso Reyes ===
+  {date:"2026-07-02",person:"Ingryd Pamela Sanchez Gonzalez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-07-03",person:"Ingryd Pamela Sanchez Gonzalez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-07-06",person:"Ingryd Pamela Sanchez Gonzalez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-07-07",person:"Ingryd Pamela Sanchez Gonzalez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-07-08",person:"Ingryd Pamela Sanchez Gonzalez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-07-09",person:"Ingryd Pamela Sanchez Gonzalez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-07-10",person:"Ingryd Pamela Sanchez Gonzalez",type:"V",backup:"Violeta Troncoso Reyes"},
+  // === CARLOS GARET GARCIA ZARAGOZA - Backup: Ingryd Pamela Sanchez Gonzalez ===
+  {date:"2026-07-20",person:"Carlos Garet Garcia Zaragoza",type:"V",backup:"Ingryd Pamela Sanchez Gonzalez"},
+  {date:"2026-07-21",person:"Carlos Garet Garcia Zaragoza",type:"V",backup:"Ingryd Pamela Sanchez Gonzalez"},
+  {date:"2026-07-22",person:"Carlos Garet Garcia Zaragoza",type:"V",backup:"Ingryd Pamela Sanchez Gonzalez"},
+  {date:"2026-07-23",person:"Carlos Garet Garcia Zaragoza",type:"V",backup:"Ingryd Pamela Sanchez Gonzalez"},
+  {date:"2026-07-24",person:"Carlos Garet Garcia Zaragoza",type:"V",backup:"Ingryd Pamela Sanchez Gonzalez"},
+  {date:"2026-07-27",person:"Carlos Garet Garcia Zaragoza",type:"V",backup:"Ingryd Pamela Sanchez Gonzalez"},
+  {date:"2026-07-28",person:"Carlos Garet Garcia Zaragoza",type:"V",backup:"Ingryd Pamela Sanchez Gonzalez"},
+  // === MARIA GABRIELA PEREZ LOPEZ - Backup: Violeta Troncoso / Irma Anet ===
+  {date:"2026-07-24",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Irma Anet Gudino Martinez"},
+  {date:"2026-07-25",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Irma Anet Gudino Martinez"},
+  {date:"2026-08-17",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-18",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-19",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-20",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-09-02",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-09-03",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-09-10",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-09-11",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-09-14",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-09-15",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Violeta Troncoso Reyes"},
+  // === LUCERO HERAS VAZQUEZ - Backup: Yahaira Lizbeth Gutierrez Valenzuela ===
+  {date:"2026-08-17",person:"Lucero Heras Vazquez",type:"V",backup:"Yahaira Lizbeth Gutierrez Valenzuela"},
+  {date:"2026-08-18",person:"Lucero Heras Vazquez",type:"V",backup:"Yahaira Lizbeth Gutierrez Valenzuela"},
+  {date:"2026-08-19",person:"Lucero Heras Vazquez",type:"V",backup:"Yahaira Lizbeth Gutierrez Valenzuela"},
+  {date:"2026-08-20",person:"Lucero Heras Vazquez",type:"V",backup:"Yahaira Lizbeth Gutierrez Valenzuela"},
+  // === YAHAIRA LIZBETH GUTIERREZ VALENZUELA - Backup: Violeta Troncoso Reyes ===
+  {date:"2026-07-22",person:"Yahaira Lizbeth Gutierrez Valenzuela",type:"R",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-28",person:"Yahaira Lizbeth Gutierrez Valenzuela",type:"R",backup:"Violeta Troncoso Reyes"},
+];
+let HISTORY = [
+  {requestDate:"2026-04-01",person:"Evelyn Vanessa Hernandez Luna",dates:"17-Apr, 20-Apr",type:"V",backup:"Yahaira Lizbeth Gutierrez Valenzuela",chapter:"Jessica Lobato Monzalvo",status:"Aprobado"},
+  {requestDate:"2026-04-01",person:"Alberto Gonzalez Aguilar",dates:"30-Apr",type:"V",backup:"TBD",chapter:"Jose Benjamin Mendez Gomez",status:"Aprobado"},
+  {requestDate:"2026-04-01",person:"Ariana Mendoza Osorio",dates:"30-Apr, 4-May, 5-May, 6-May",type:"V",backup:"Violeta Troncoso Reyes / Alberto Gonzalez Aguilar",chapter:"Jose Alfonso Santillan Rosete",status:"Aprobado"},
+  {requestDate:"2026-03-25",person:"Janeth Perez Preza",dates:"22-Apr, 24-Apr, 27-Apr, 28-Apr, 30-Apr",type:"V",backup:"Mayra Salazar",chapter:"Jose Alfonso Santillan Rosete",status:"Aprobado"},
+  {requestDate:"2026-04-01",person:"Irma Patricia Contreras Ceja",dates:"20-Apr, 28-Apr, 29-Apr, 30-Apr",type:"V",backup:"Eduardo Colin Hernandez",chapter:"Jose Alfonso Santillan Rosete",status:"Aprobado"},
+  {requestDate:"2026-04-28",person:"Luis Alberto Roman Pina",dates:"7-May, 8-May",type:"V",backup:"Irma Anet Gudino Martinez",chapter:"Jessica Lobato Monzalvo",status:"Aprobado"},
+  {requestDate:"2026-05-08",person:"Julio Govany Hernandez Villegaz",dates:"15-May, 18-May",type:"R",backup:"Yahaira Lizbeth Gutierrez Valenzuela",chapter:"Jessica Lobato Monzalvo",status:"Aprobado"},
+  {requestDate:"2026-05-08",person:"Irma Anet Gudino Martinez",dates:"26-May, 27-May, 28-May, 29-May, 1-Jun",type:"V",backup:"Violeta Troncoso Reyes",chapter:"Jose Benjamin Mendez Gomez",status:"Aprobado"},
+  {requestDate:"2026-05-08",person:"Alberto Gonzalez Aguilar",dates:"15-May, 22-May, 25-May, 29-May",type:"V",backup:"Raul Meneces",chapter:"Jose Benjamin Mendez Gomez",status:"Aprobado"},
+  {requestDate:"2026-05-12",person:"Eduardo Colin Hernandez",dates:"25-May, 26-May, 27-May, 28-May, 29-May, 1-Jun, 2-Jun",type:"V",backup:"Mayra Salazar",chapter:"Jose Alfonso Santillan Rosete",status:"Aprobado"},
+  {requestDate:"2026-05-26",person:"Christian Miguel Hernandez Mejia",dates:"3-Jun",type:"V",backup:"Raul Meneces",chapter:"Jose Alfonso Santillan Rosete",status:"Aprobado"},
+  {requestDate:"2026-06-01",person:"Raul Meneces",dates:"17-Jun, 18-Jun, 19-Jun, 22-Jun, 25-Aug, 28-Sep, 29-Sep, 30-Sep",type:"V",backup:"Alberto Gonzalez Aguilar / Christian Miguel Hernandez Mejia",chapter:"Jose Alfonso Santillan Rosete",status:"Aprobado"},
+  {requestDate:"2026-06-02",person:"Adriana Solis Rebolledo",dates:"3-Jul, 24-Jul, 5-Aug, 6-Aug, 7-Aug, 10-Aug, 11-Aug, 12-Aug, 13-Aug, 14-Aug",type:"V",backup:"Irma Anet Gudino Martinez",chapter:"Jessica Lobato Monzalvo",status:"Aprobado"},
+  {requestDate:"2026-06-03",person:"Evelyn Vanessa Hernandez Luna",dates:"18-Jun, 3-Jul",type:"V",backup:"Yahaira Lizbeth Gutierrez Valenzuela / Violeta Troncoso Reyes",chapter:"Jessica Lobato Monzalvo",status:"Aprobado"},
+  {requestDate:"2026-06-03",person:"Abigail Vega Cortez",dates:"14-Jul, 15-Jul, 16-Jul, 17-Jul",type:"V",backup:"Violeta Troncoso Reyes / Julio Govany Hernandez Villegaz",chapter:"Jessica Lobato Monzalvo",status:"Aprobado"},
+  {requestDate:"2026-06-04",person:"Erika Lara Mendez",dates:"19-Jun, 6-Jul, 17-Jul, 30-Jul, 31-Jul, 3-Aug, 4-Aug, 5-Aug, 6-Aug, 7-Aug, 10-Aug, 11-Aug",type:"V",backup:"Violeta Troncoso Reyes",chapter:"Jose Alfonso Santillan Rosete",status:"Aprobado"},
+  {requestDate:"2026-06-04",person:"Ricardo Erick Ortega Ramos",dates:"12-Jun, 19-Jun",type:"V",backup:"Veronica Patricia Alpizar Gonzalez",chapter:"Jose Alfonso Santillan Rosete",status:"Aprobado"},
+  {requestDate:"2026-06-04",person:"Janeth Perez Preza",dates:"22-Jun, 3-Jul, 6-Jul",type:"V",backup:"Julio Govany Hernandez Villegaz",chapter:"Jose Alfonso Santillan Rosete",status:"Aprobado"},
+  {requestDate:"2026-06-15",person:"Julio Govany Hernandez Villegaz",dates:"15-Jul, 17-Jul",type:"R",backup:"Violeta Troncoso Reyes",chapter:"Jessica Lobato Monzalvo",status:"Pendiente"},
+  {requestDate:"2026-06-17",person:"Ingryd Pamela Sanchez Gonzalez",dates:"2-Jul, 3-Jul, 6-Jul, 7-Jul, 8-Jul, 9-Jul, 10-Jul",type:"V",backup:"Violeta Troncoso Reyes",chapter:"Jessica Lobato Monzalvo",status:"Pendiente"},
+];
+let BLOCKED_DATES = [
+  // === Releases y Post-Release ===
+  {date:"2026-07-14",reason:"Release Croacia"},{date:"2026-07-15",reason:"Post-Release"},
+  {date:"2026-07-28",reason:"Release Senegal"},{date:"2026-07-29",reason:"Post-Release"},
+  {date:"2026-08-11",reason:"Release Camerun"},{date:"2026-08-12",reason:"Post-Release"},
+  {date:"2026-08-25",reason:"Release Nepal"},{date:"2026-08-26",reason:"Post-Release"},
+  {date:"2026-09-08",reason:"Release Paraguay"},{date:"2026-09-09",reason:"Post-Release"},
+  {date:"2026-09-22",reason:"Release Honduras"},{date:"2026-09-23",reason:"Post-Release"},
+  {date:"2026-10-06",reason:"Release Irlanda"},{date:"2026-10-07",reason:"Post-Release"},
+  // === Ventas Especiales ===
+  {date:"2026-05-26",reason:"Hot Sale"},{date:"2026-05-27",reason:"Hot Sale"},{date:"2026-05-28",reason:"Hot Sale"},
+  {date:"2026-05-29",reason:"Hot Sale"},{date:"2026-05-30",reason:"Hot Sale"},{date:"2026-06-02",reason:"Hot Sale"},
+  {date:"2026-07-21",reason:"Venta Azul"},{date:"2026-07-22",reason:"Venta Azul"},{date:"2026-07-23",reason:"Venta Azul"},
+  {date:"2026-07-24",reason:"Venta Azul"},{date:"2026-07-25",reason:"Venta Azul"},
+  {date:"2026-10-06",reason:"Hot Travel"},{date:"2026-10-07",reason:"Hot Travel"},{date:"2026-10-08",reason:"Hot Travel"},
+  {date:"2026-10-09",reason:"Hot Travel"},{date:"2026-10-10",reason:"Hot Travel"},
+  {date:"2026-10-20",reason:"World Tour AMEX"},{date:"2026-10-21",reason:"World Tour AMEX"},{date:"2026-10-22",reason:"World Tour AMEX"},
+  // === Buen Fin ===
+  {date:"2026-11-10",reason:"Buen Fin Awareness"},{date:"2026-11-11",reason:"Buen Fin Awareness"},
+  {date:"2026-11-12",reason:"Buen Fin"},{date:"2026-11-13",reason:"Buen Fin"},{date:"2026-11-14",reason:"Buen Fin"},
+  {date:"2026-11-15",reason:"Buen Fin"},{date:"2026-11-16",reason:"Buen Fin"},{date:"2026-11-17",reason:"Buen Fin"},
+  // === Freezes ===
+  {date:"2026-11-03",reason:"Soft Freeze"},{date:"2026-11-04",reason:"Soft Freeze"},
+  {date:"2026-11-18",reason:"Hard Freeze"},{date:"2026-11-19",reason:"Hard Freeze"},
+  {date:"2026-11-20",reason:"Hard Freeze"},{date:"2026-11-21",reason:"Hard Freeze"},
+  {date:"2026-12-01",reason:"Soft Freeze"},{date:"2026-12-02",reason:"Soft Freeze"},
+  // === Venta Azul Diciembre ===
+  {date:"2026-12-08",reason:"Venta Azul"},{date:"2026-12-09",reason:"Venta Azul"},{date:"2026-12-10",reason:"Venta Azul"},
+  {date:"2026-12-11",reason:"Venta Azul"},{date:"2026-12-12",reason:"Venta Azul"}
+];
+let REMOVED_BLOCKED = [];
+</script>
+
+<script>
+// ===== TEAM =====
+const TEAM = [
+  {name:"Beatriz Adriana Perez Carballo",email:"bperezca@aeromexico.com",celula:"N/A",pod:"N/A",role:"Head Manager",chapter:null},
+  {name:"Jessica Lobato Monzalvo",email:"jlobatom@aeromexico.com",celula:"Shopping & Booking / User Management",pod:"N/A",role:"Chapter Lead",chapter:null},
+  {name:"Jose Benjamin Mendez Gomez",email:"jmendezg@aeromexico.com",celula:"Reliability / Automation",pod:"N/A",role:"Chapter Lead",chapter:null},
+  {name:"Jose Alfonso Santillan Rosete",email:"jsantillan@aeromexico.com",celula:"Day of Travel / My Trips",pod:"N/A",role:"Chapter Lead",chapter:null},
+  {name:"Abraham Ortega Ranon",email:"aortegara@aeromexico.com",celula:"Shopping & Booking",pod:"Shopping&Booking MFE",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Evelyn Vanessa Hernandez Luna",email:"ehernandezl@aeromexico.com",celula:"Shopping & Booking",pod:"Booking APP",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Jose Roberto Castellanos Vargas",email:"jrcastellanosv@aeromexico.com",celula:"Shopping & Booking",pod:"Booking BE",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Luis Alberto Roman Pina",email:"lromanp@aeromexico.com",celula:"Shopping & Booking",pod:"Booking WEB",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Adriana Solis Rebolledo",email:"asolisre@aeromexico.com",celula:"User Management",pod:"Profile WEB",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Carlos Garet Garcia Zaragoza",email:"cgarciaz@aeromexico.com",celula:"User Management",pod:"Profile APP",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Ingryd Pamela Sanchez Gonzalez",email:"isanchezgo@aeromexico.com",celula:"User Management",pod:"Profile BE",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Lucero Heras Vazquez",email:"lheras@aeromexico.com",celula:"User Management",pod:"Corporate",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Maria Gabriela Perez Lopez",email:"mperezlopez@aeromexico.com",celula:"User Management",pod:"Profile MFE",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Eduardo Colin Hernandez",email:"ecolin@aeromexico.com",celula:"Day of Travel",pod:"CKI WEB",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
+  {name:"Erika Lara Mendez",email:"elaram@aeromexico.com",celula:"Day of Travel",pod:"Flawless",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
+  {name:"Erik Abinadi Tavera Torrez",email:"etavera@aeromexico.com",celula:"Day of Travel",pod:"Kioskos SSBD",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
+  {name:"Irma Patricia Contreras Ceja",email:"icontreras@aeromexico.com",celula:"Day of Travel",pod:"CKI APP",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
+  {name:"Ulises Romario Moreno Flores",email:"umorenof@aeromexico.com",celula:"Day of Travel",pod:"CKI BE",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
+  {name:"Ricardo Erick Ortega Ramos",email:"reortegar@aeromexico.com",celula:"Day of Travel",pod:"Kioskos",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
+  {name:"Ana Teresa Alfaro Arteaga",email:"aalfaroa@aeromexico.com",celula:"My Trips",pod:"Ancillaries",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
+  {name:"Ariana Mendoza Osorio",email:"amendozao@aeromexico.com",celula:"My Trips",pod:"Travel Hub WEB",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
+  {name:"Christian Miguel Hernandez Mejia",email:"chernandezme@aeromexico.com",celula:"My Trips",pod:"My Trips BE",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
+  {name:"Javier Aram Balcazar Lopez",email:"jbalcazar@aeromexico.com",celula:"My Trips",pod:"SelfReacomm BE",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
+  {name:"Janeth Perez Preza",email:"jperezpr@aeromexico.com",celula:"My Trips",pod:"Travel Hub APP",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
+  {name:"Violeta Troncoso Reyes",email:"vtroncoso@aeromexico.com",celula:"Reliability",pod:"N/A",role:"QA Lead",chapter:"Jose Benjamin Mendez Gomez"},
+  {name:"Yahaira Lizbeth Gutierrez Valenzuela",email:"ygutierrezv@aeromexico.com",celula:"Reliability",pod:"N/A",role:"QA Lead",chapter:"Jose Benjamin Mendez Gomez"},
+  {name:"Irma Anet Gudino Martinez",email:"igudino@aeromexico.com",celula:"Reliability",pod:"N/A",role:"QA Lead",chapter:"Jose Benjamin Mendez Gomez"},
+  {name:"Julio Govany Hernandez Villegaz",email:"jghernandezv@aeromexico.com",celula:"User Management",pod:"Payments BE",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Veronica Patricia Alpizar Gonzalez",email:"valpizarg@aeromexico.com",celula:"Reliability",pod:"N/A",role:"QA Lead",chapter:"Jose Benjamin Mendez Gomez"},
+  {name:"Alberto Gonzalez Aguilar",email:"agonzalezagu@aeromexico.com",celula:"Automation",pod:"N/A",role:"QA Lead",chapter:"Jose Benjamin Mendez Gomez"},
+  {name:"Gibran Quintero Castro",email:"gquinteroc@aeromexico.com",celula:"Automation",pod:"N/A",role:"QA Lead",chapter:"Jose Benjamin Mendez Gomez"},
+  {name:"Gerardo Santos Hernandez",email:"gsantosh@aeromexico.com",celula:"Automation",pod:"N/A",role:"QA Lead",chapter:"Jose Benjamin Mendez Gomez"},
+  {name:"Rodolfo de la Rosa Valenzuela",email:"rdelaro@aeromexico.com",celula:"Automation",pod:"N/A",role:"QA Lead",chapter:"Jose Benjamin Mendez Gomez"},
+];
+const FERIADOS=[{md:"01-01",name:"Año Nuevo"},{md:"02-03",name:"Constitución"},{md:"03-17",name:"Benito Juárez"},{md:"04-17",name:"Jueves Santo"},{md:"04-18",name:"Viernes Santo"},{md:"05-01",name:"Día del Trabajo"},{md:"05-05",name:"Batalla de Puebla"},{md:"09-15",name:"Grito de Independencia"},{md:"09-16",name:"Independencia de México"},{md:"11-17",name:"Revolución"},{md:"12-25",name:"Navidad"},{md:"12-31",name:"Fin de Año"}];
+// ===== DATE PICKER =====
+let dpMonth=new Date().getMonth(),dpYear=new Date().getFullYear(),selectedDates=[];
+function renderDatePicker(){
+  const mN=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const dN=['Do','Lu','Ma','Mi','Ju','Vi','Sa'];
+  const days=getDaysInMonth(dpYear,dpMonth);
+  const firstDay=new Date(dpYear,dpMonth,1).getDay();
+  let html=`<div class="dp-header"><button onclick="dpNav(-1)">&#9664;</button><span>${mN[dpMonth]} ${dpYear}</span><button onclick="dpNav(1)">&#9654;</button></div>`;
+  html+='<table class="dp-table"><tr>';
+  dN.forEach(d=>{html+=`<th>${d}</th>`;});
+  html+='</tr><tr>';
+  for(let i=0;i<firstDay;i++)html+='<td class="dp-empty"></td>';
+  for(let d=1;d<=days;d++){
+    const date=new Date(dpYear,dpMonth,d);const ds=fmt(date);
+    const isWE=isWeekend(date),isFer=isFeriado(ds),isBl=isBlocked(ds);
+    const isSel=selectedDates.includes(ds);
+    let cls='';let title='';
+    if(isSel)cls='dp-selected';
+    else if(isWE)cls='dp-weekend';
+    const canClick=true;
+    html+=`<td class="${cls}" title="${title}" onclick="toggleDate('${ds}')">${d}</td>`;
+    if((firstDay+d)%7===0&&d<days)html+='</tr><tr>';
+  }
+  html+='</tr></table>';
+  document.getElementById('datePicker').innerHTML=html;
+  updateSelectedDisplay();
+}
+function dpNav(delta){dpMonth+=delta;if(dpMonth>11){dpMonth=0;dpYear++;}if(dpMonth<0){dpMonth=11;dpYear--;}renderDatePicker();}
+function toggleDate(ds){
+  const idx=selectedDates.indexOf(ds);
+  if(idx>=0)selectedDates.splice(idx,1);else selectedDates.push(ds);
+  selectedDates.sort();
+  document.getElementById('reqDates').value=selectedDates.map(d=>{const dt=new Date(d+'T12:00:00');const mN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return `${dt.getDate()}-${mN[dt.getMonth()]}`;}).join(', ');
+  renderDatePicker();
+}
+function updateSelectedDisplay(){
+  const el=document.getElementById('selectedDatesDisplay');
+  if(selectedDates.length===0){el.innerHTML='<em style="color:#999">Click en los días del calendario para seleccionar</em>';}
+  else{el.innerHTML=`<strong>${selectedDates.length} día(s):</strong> ${selectedDates.map(d=>`<span style="background:#1a237e;color:white;padding:1px 6px;border-radius:3px;margin:2px;display:inline-block;font-size:0.85em">${d} <span onclick="toggleDate('${d}')" style="cursor:pointer;margin-left:3px">x</span></span>`).join('')}`;}
+}
+// ===== INIT =====
+function jsonp(url, callback){
+  const id='_cb'+Date.now();
+  window[id]=function(data){callback(data);delete window[id];document.getElementById(id).remove();};
+  const s=document.createElement('script');s.id=id;s.src=url+'&callback='+id;document.body.appendChild(s);
+}
+
+// ===== FIX: loadData ahora AGREGA datos del Sheet sin borrar los hardcodeados =====
+async function loadData(){
+  // Render immediately with hardcoded data
+  renderCalendar();renderBlocked();populateSelects();renderDatePicker();
+  // Then load from Sheet in background - MERGE only, never replace
+  function processRows(rows){
+    if(!rows||!rows.length)return;
+    // Separate BLK rows from vacation rows
+    const blkRows=rows.filter(r=>r.type==='BLK');
+    const vacRows=rows.filter(r=>r.date&&r.person&&r.type!=='BLK');
+    // FIX: Only ADD new entries from Sheet that don't already exist in hardcoded data
+    // (instead of replacing VACATIONS entirely)
+    vacRows.forEach(r=>{
+      const d=String(r.date).substring(0,10);
+      const alreadyExists=VACATIONS.some(v=>v.date===d&&v.person===r.person);
+      if(!alreadyExists){
+        VACATIONS.push({date:d,person:r.person,type:r.type,backup:r.backup||''});
+      }
+    });
+    // FIX: Same for HISTORY - only add new entries
+    vacRows.forEach(r=>{
+      const d=String(r.date).substring(0,10);
+      const alreadyExists=HISTORY.some(h=>h.person===r.person&&h.dates&&h.dates.includes(d));
+      if(!alreadyExists){
+        HISTORY.push({requestDate:r.requestDate||'',person:r.person,dates:d,type:r.type,backup:r.backup||'',chapter:r.chapter||'',status:r.status||'Aprobado'});
+      }
+    });
+    // Merge BLK rows from Sheet into BLOCKED_DATES (avoid duplicates and respect removals)
+    blkRows.forEach(r=>{
+      const d=String(r.date).substring(0,10);
+      if(!BLOCKED_DATES.some(b=>b.date===d) && !REMOVED_BLOCKED.includes(d)){
+        BLOCKED_DATES.push({date:d,reason:r.status||'Bloqueado'});
+      }
+    });
+    document.getElementById('syncStatus').innerHTML='<span class="sync-status sync-ok">Conectado</span>';
+    renderCalendar();renderBlocked();renderRules();
+  }
+  try{
+    const resp=await fetch(SHEETS_API);
+    if(resp.ok){processRows(await resp.json());}
+    else{
+      // Sheet returned error - keep hardcoded data, don't overwrite
+      console.log('Sheet no disponible, usando datos locales');
+    }
+  }catch(e){
+    // Try JSONP fallback
+    try{
+      jsonp(SHEETS_API+'?action=read',function(rows){processRows(rows);});
+    }catch(e2){
+      console.log('Sheet no disponible, usando datos locales');
+    }
+  }
+}
+document.getElementById('syncStatus').innerHTML='<span class="sync-status sync-ok">Datos OK</span>';
+
+// ===== UTILS =====
+function fmt(d){return d.toISOString().split('T')[0];}
+function isWeekend(d){return d.getDay()===0||d.getDay()===6;}
+function isFeriado(ds){const md=ds.substring(5);return FERIADOS.some(f=>f.md===md);}
+function getFeriadoName(ds){const md=ds.substring(5);const f=FERIADOS.find(f=>f.md===md);return f?f.name:'';}
+function isBlocked(ds){return BLOCKED_DATES.some(b=>b.date===ds);}
+function getVacationsOnDate(ds){return VACATIONS.filter(v=>v.date===ds);}
+function getChapterLead(name){const p=TEAM.find(t=>t.name===name);if(!p||!p.chapter)return null;return TEAM.find(t=>t.name===p.chapter);}
+function getDaysInMonth(y,m){return new Date(y,m+1,0).getDate();}
+function parseDate(str){
+  if(/^\d{4}-\d{2}-\d{2}$/.test(str))return new Date(str+'T12:00:00');
+  const months={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11,ene:0,abr:3,ago:7,dic:11};
+  let m=str.match(/(\d{1,2})[- ]?([a-zA-Z]{3})/);
+  if(m){let mo=months[m[2].toLowerCase()];if(mo!==undefined)return new Date(currentYear,mo,parseInt(m[1]));}
+  m=str.match(/([a-zA-Z]{3})[- ]?(\d{1,2})/);
+  if(m){let mo=months[m[1].toLowerCase()];if(mo!==undefined)return new Date(currentYear,mo,parseInt(m[2]));}
+  return null;
+}
+
+// ===== NAV =====
+function showPanel(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));document.getElementById('panel-'+id).classList.add('active');event.target.classList.add('active');if(id==='calendar')renderCalendar();if(id==='team')renderTeam();if(id==='history')renderHistory();if(id==='rules')renderRules();if(id==='blocked')renderBlocked();if(id==='request')populateSelects();}
+function changeMonth(d){currentMonth+=d;if(currentMonth>11){currentMonth=0;currentYear++;}if(currentMonth<0){currentMonth=11;currentYear--;}renderCalendar();}
+// ===== CALENDAR =====
+function renderCalendar(){
+  const days=getDaysInMonth(currentYear,currentMonth);
+  const mN=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const dN=['Dom','Lun','Mar','Mie','Jue','Vie','Sab'];
+  document.getElementById('calendarMonth').textContent=`${mN[currentMonth]} ${currentYear}`;
+  const calTeam=TEAM.filter(t=>t.role==='QA Lead'||t.role==='Chapter Lead');
+  let html='<table class="cal-table"><thead><tr><th style="text-align:left;min-width:250px">Nombre</th>';
+  let maxPerDay=[];
+  for(let d=1;d<=days;d++){
+    const date=new Date(currentYear,currentMonth,d),ds=fmt(date);
+    const isWE=isWeekend(date),isFer=isFeriado(ds),isBl=isBlocked(ds),isT=fmt(new Date())===ds;
+    let tt=`${dN[date.getDay()]} ${d}`;if(isFer)tt+=` | ${getFeriadoName(ds)}`;if(isBl){const b=BLOCKED_DATES.find(b=>b.date===ds);tt+=` | ${b.reason}`;}
+    let cls='';if(isWE)cls='cal-weekend';if(isFer)cls='cal-feriado';if(isBl)cls='cal-blocked';if(isT)cls+=' cal-today';
+    html+=`<th class="${cls}" title="${tt}">${d}<br><span style="font-size:0.7em;font-weight:normal">${dN[date.getDay()]}</span></th>`;
+    maxPerDay.push({date:ds,count:getVacationsOnDate(ds).length,isWE,isFer,isBl});
+  }
+  html+='</tr></thead><tbody>';
+  for(const person of calTeam){
+    html+=`<tr><td class="name-cell" title="${person.celula} - ${person.pod}">${person.name}</td>`;
+    for(let d=1;d<=days;d++){
+      const date=new Date(currentYear,currentMonth,d),ds=fmt(date);
+      const vac=VACATIONS.find(v=>v.date===ds&&v.person===person.name);
+      const isWE=isWeekend(date),isFer=isFeriado(ds),isBl=isBlocked(ds),isT=fmt(new Date())===ds;
+      let cls='',content='';
+      let title='';
+      if(vac){cls=vac.type==='V'?'cal-v':'cal-r';content=vac.type;}
+      else if(isFer){cls='cal-feriado';title=getFeriadoName(ds);}
+      else if(isBl){const b=BLOCKED_DATES.find(b=>b.date===ds);cls='cal-blocked';title=b?b.reason:'';}
+      else if(isWE)cls='cal-weekend';
+      if(isT)cls+=' cal-today';
+      html+=`<td class="${cls}" title="${title}">${content}</td>`;
+    }
+    html+='</tr>';
+  }
+  html+='<tr class="total-row" style="border-top:1px solid #ddd"><td class="name-cell" style="font-weight:bold;color:#333;background:#fff">Total/dia</td>';
+  for(let d=1;d<=days;d++){const date=new Date(currentYear,currentMonth,d),ds=fmt(date);const count=getVacationsOnDate(ds).length;const isWE=isWeekend(date);let cls=isWE?'cal-weekend':'';if(count>MAX_PER_DAY)cls='cal-over';else if(count===MAX_PER_DAY)cls='cal-blocked';html+=`<td class="${cls}" style="font-weight:bold">${count||''}</td>`;}
+  html+='</tr></tbody></table>';
+  document.getElementById('calendarGrid').innerHTML=html;
+  const mo=`${currentYear}-${String(currentMonth+1).padStart(2,'0')}`;
+  let overDays=maxPerDay.filter(d=>d.count>MAX_PER_DAY&&!d.isWE&&!d.isFer);
+  let ferM=FERIADOS.filter(f=>f.md.startsWith(String(currentMonth+1).padStart(2,'0')+'-'));
+  let blkM=BLOCKED_DATES.filter(b=>b.date.startsWith(mo));
+  let s=`<span class="stat-chip">Equipo: ${calTeam.length}</span><span class="stat-chip">Vacaciones mes: ${VACATIONS.filter(v=>v.date.startsWith(mo)).length}</span>`;
+  if(ferM.length)s+=`<span class="stat-chip" style="background:#fff;color:#E6006A;border:1px solid #E6006A">Feriados: ${ferM.map(f=>f.name).join(', ')}</span>`;
+  if(blkM.length)s+=`<span class="stat-chip" style="background:#fff;color:#035CF7;border:1px solid #035CF7">Bloqueados: ${[...new Set(blkM.map(b=>b.reason))].join(', ')}</span>`;
+  if(overDays.length)s+=`<span class="stat-chip danger">!! ${overDays.length} día(s) exceden ${MAX_PER_DAY}</span>`;
+  else s+=`<span class="stat-chip" style="background:#e8f5e9;border:1px solid #4caf50">Sin excesos</span>`;
+  document.getElementById('monthStats').innerHTML=s;
+  const monthVacs=VACATIONS.filter(v=>v.date&&v.date.startsWith(mo));
+  let panelHtml='<div style="font-weight:bold;color:#1a237e;margin-bottom:8px;border-bottom:2px solid #1a237e;padding-bottom:4px">Vacaciones este mes</div>';
+  if(monthVacs.length===0){panelHtml+='<p style="color:#999;font-style:italic">Sin vacaciones registradas</p>';}
+  else{
+    const byPerson={};
+    monthVacs.forEach(v=>{if(!byPerson[v.person])byPerson[v.person]={dates:[],backup:v.backup,type:v.type};byPerson[v.person].dates.push(v.date);});
+    Object.keys(byPerson).sort().forEach(person=>{
+      const info=byPerson[person];
+      panelHtml+=`<div style="margin-bottom:8px;padding:8px;background:#f5f5f5;border-radius:6px;border-left:3px solid #4caf50">
+        <div style="font-weight:600">${person.split(' ').slice(0,2).join(' ')}</div>
+        <div style="color:#1a237e;margin-top:2px">Backup: <strong>${info.backup?info.backup.split(' ').slice(0,2).join(' '):'Sin asignar'}</strong></div>
+      </div>`;
+    });
+  }
+  document.getElementById('monthVacPanel').innerHTML=panelHtml;
+}
+// ===== FORM =====
+function populateSelects(){
+  const sel=document.getElementById('reqPerson'),bkp=document.getElementById('reqBackup');
+  if(sel.options.length>1)return;
+  TEAM.filter(t=>t.role==='QA Lead'||t.role==='Chapter Lead').sort((a,b)=>a.name.localeCompare(b.name)).forEach(p=>{sel.add(new Option(p.role==='Chapter Lead'?`${p.name} (CL)`:p.name,p.name));});
+  const rel=TEAM.filter(t=>t.celula==='Reliability'&&t.role==='QA Lead').sort((a,b)=>a.name.localeCompare(b.name));
+  const oth=TEAM.filter(t=>(t.role==='QA Lead'||t.role==='Chapter Lead')&&t.celula!=='Reliability').sort((a,b)=>a.name.localeCompare(b.name));
+  const g1=document.createElement('optgroup');g1.label='* Reliability (Backup prioritario)';rel.forEach(p=>{g1.appendChild(new Option('* '+p.name,p.name));});bkp.appendChild(g1);
+  const g2=document.createElement('optgroup');g2.label='-- Resto del equipo --';oth.forEach(p=>{g2.appendChild(new Option(p.name,p.name));});bkp.appendChild(g2);
+}
+function updateChapterLead(){
+  const person=document.getElementById('reqPerson').value,p=TEAM.find(t=>t.name===person);
+  if(p){document.getElementById('reqCelula').textContent=`${p.celula} - ${p.pod}`;
+    if(p.role==='Chapter Lead'){const h=TEAM.find(t=>t.role==='Head Manager');document.getElementById('reqChapter').textContent=h?`${h.name} (Head Manager)`:'N/A';}
+    else{const ch=getChapterLead(person);document.getElementById('reqChapter').textContent=ch?`${ch.name} (${ch.email})`:'N/A';}
+  }
+}
+function validateRequest(){
+  const person=document.getElementById('reqPerson').value,datesRaw=document.getElementById('reqDates').value,type=document.getElementById('reqType').value,backup=document.getElementById('reqBackup').value;
+  let errors=[],warnings=[];
+  if(!person)errors.push('Selecciona un solicitante');if(!datesRaw.trim())errors.push('Ingresa fechas');if(!backup)errors.push('Selecciona backup');if(person===backup)errors.push('Backup no puede ser la misma persona');
+  if(errors.length){showV('err',errors.join('<br>'));return;}
+  const parsed=datesRaw.split(',').map(s=>s.trim()).filter(Boolean).map(d=>parseDate(d)).filter(Boolean);
+  if(!parsed.length){showV('err','Formato inválido. Usa: 15-Jul, 16-Jul');return;}
+  for(const dt of parsed){const ds=fmt(dt);
+    if(isWeekend(dt))warnings.push(`${ds} es fin de semana`);
+    if(isFeriado(ds))errors.push(`${ds} es feriado`);
+    if(isBlocked(ds)){const r=BLOCKED_DATES.find(b=>b.date===ds);errors.push(`${ds} bloqueado: ${r?r.reason:''}`);}
+    if(getVacationsOnDate(ds).length>=MAX_PER_DAY)warnings.push(`${ds} ya tiene ${MAX_PER_DAY}+ personas`);
+    const diff=Math.ceil((dt-new Date().setHours(0,0,0,0))/(86400000));
+    if(diff<MIN_ADVANCE_DAYS)warnings.push(`${ds}: solo ${diff} días de anticipación (min ${MIN_ADVANCE_DAYS})`);
+    if(VACATIONS.find(v=>v.date===ds&&v.person===backup))errors.push(`Backup tiene vacaciones el ${ds}`);
+  }
+  if(errors.length){showV('err','<b>No se puede aprobar:</b><br>'+errors.join('<br>'));document.getElementById('btnEmail').disabled=true;document.getElementById('btnSave').disabled=true;}
+  else if(warnings.length){showV('warn','<b>Advertencias:</b><br>'+warnings.join('<br>'));document.getElementById('btnEmail').disabled=false;document.getElementById('btnSave').disabled=false;}
+  else{showV('ok','<b>Solicitud válida.</b>');document.getElementById('btnEmail').disabled=false;document.getElementById('btnSave').disabled=false;}
+}
+function showV(t,m){document.getElementById('validationResult').innerHTML=`<div class="validation-${t}">${m}</div>`;}
+// ===== EMAIL =====
+function generateEmail(){
+  const person=document.getElementById('reqPerson').value,datesRaw=document.getElementById('reqDates').value,type=document.getElementById('reqType').value,backup=document.getElementById('reqBackup').value,comments=document.getElementById('reqComments').value;
+  const p=TEAM.find(t=>t.name===person);if(!p)return;
+  const typeLabel=type==='V'?'Vacaciones':type==='R'?'Reposición':'Día Flotante';
+  let approver,to;
+  if(p.role==='Chapter Lead'){approver=TEAM.find(t=>t.role==='Head Manager');to=approver.email;}
+  else{approver=getChapterLead(person);if(!approver){approver=TEAM.find(t=>t.role==='Head Manager');}to=approver.email;}
+  const bkpP=TEAM.find(t=>t.name===backup);let ccList=[HEAD_EMAIL,p.email];if(bkpP)ccList.push(bkpP.email);ccList=[...new Set(ccList.filter(Boolean))];
+  const hour=new Date().getHours(),greeting=hour<12?'Buenos días':hour<18?'Buenas tardes':'Buenas noches';
+  const subject=`[Vo.Bo. ${typeLabel}] ${person} - ${datesRaw}`;
+  const body=`${greeting},\n\nPor medio del presente se da Vo.Bo. de la solicitud de ${typeLabel.toLowerCase()} para ${person} los días ${datesRaw}.\n\nDETALLE:\n- Solicitante: ${person}\n- Célula: ${p.celula}\n- POD: ${p.pod}\n- Fechas: ${datesRaw}\n- Tipo: ${typeLabel}\n- Backup: ${backup}${comments?'\n- Comentarios: '+comments:''}\n\nEl backup asignado será ${backup}.\n\nSaludos,\n${approver.name}\nQA eCommerce - Aeromexico`;
+  window.open(`mailto:${to}?cc=${encodeURIComponent(ccList.join(','))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,'_blank');
+}
+// ===== SAVE =====
+function saveRequest(){
+  const person=document.getElementById('reqPerson').value,datesRaw=document.getElementById('reqDates').value,type=document.getElementById('reqType').value,backup=document.getElementById('reqBackup').value;
+  const ch=getChapterLead(person);
+  const parsed=datesRaw.split(',').map(s=>s.trim()).filter(Boolean).map(d=>parseDate(d)).filter(Boolean);
+  if(!parsed.length){alert('No hay fechas seleccionadas');return;}
+  const entries=parsed.map(dt=>({date:fmt(dt),person,type,backup,requestDate:fmt(new Date()),chapter:ch?ch.name:'Head Manager',status:'Pendiente'}));
+  const params=encodeURIComponent(JSON.stringify(entries));
+  const url=SHEETS_API+'?action=save&data='+params;
+  jsonp(url, function(result){
+    if(result&&result.success){
+      console.log('Guardado en Sheet OK');
+    }
+  });
+  entries.forEach(e=>{VACATIONS.push(e);HISTORY.push(e);});
+  alert(`Guardado: ${parsed.length} día(s) para ${person}`);
+  selectedDates=[];renderDatePicker();renderCalendar();
+}
+// ===== HISTORY/TEAM/RULES =====
+function fmtDMY(d){if(!d)return '';const parts=String(d).substring(0,10).split('-');if(parts.length===3)return `${parts[2]}/${parts[1]}/${parts[0]}`;return d;}
+function renderHistory(){
+  const tb=document.getElementById('historyBody');tb.innerHTML='';
+  HISTORY.slice().reverse().forEach((h,i)=>{
+    const idx=HISTORY.length-1-i;
+    const statusCls=h.status==='Aprobado'?'color:#2e7d32':h.status==='Rechazado'?'color:#c62828':'color:#FEE685';
+    tb.innerHTML+=`<tr>
+      <td>${fmtDMY(h.requestDate)}</td>
+      <td>${h.person}</td>
+      <td>${fmtDMY(h.dates)}</td>
+      <td>${h.type==='V'?'Vac':h.type==='R'?'Rep':'Flot'}</td>
+      <td>${h.backup}</td>
+      <td>${h.chapter||''}</td>
+      <td><select onchange="updateHistoryStatus(${idx},this.value)" style="padding:4px;border-radius:4px;border:1px solid #ccc;font-size:0.85em;${statusCls}">
+        <option value="Pendiente" ${(h.status||'Pendiente')==='Pendiente'?'selected':''}>Pendiente</option>
+        <option value="Aprobado" ${h.status==='Aprobado'?'selected':''}>Aprobado</option>
+        <option value="Rechazado" ${h.status==='Rechazado'?'selected':''}>Rechazado</option>
+      </select></td>
+      <td><button onclick="deleteHistoryItem(${idx})" class="btn-sm" style="color:#c62828;font-size:0.8em">Eliminar</button></td>
+    </tr>`;
+  });
+}
+function updateHistoryStatus(idx,status){HISTORY[idx].status=status;renderHistory();}
+function deleteHistoryItem(idx){
+  if(!confirm('¿Eliminar este registro? Se quitará del calendario.'))return;
+  const h=HISTORY[idx];
+  const vi=VACATIONS.findIndex(v=>v.date===h.dates&&v.person===h.person);
+  if(vi>=0)VACATIONS.splice(vi,1);
+  HISTORY.splice(idx,1);
+  renderHistory();renderCalendar();
+}
+function exportHistory(){let csv='Fecha,Solicitante,Fechas,Tipo,Backup,Chapter,Estado\n';HISTORY.forEach(h=>{csv+=`${h.requestDate||''},"${h.person}","${h.dates}",${h.type},"${h.backup}","${h.chapter||''}",${h.status||''}\n`;});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='vacaciones_export.csv';a.click();}
+function renderTeam(){
+  const grid=document.getElementById('teamGrid');const colors={'Shopping & Booking':'#1565c0','User Management':'#6a1b9a','Day of Travel':'#2e7d32','My Trips':'#FEE685','Reliability':'#00838f','Automation':'#4e342e'};
+  let html='<div class="team-grid">';
+  TEAM.filter(t=>t.role==='Head Manager').forEach(p=>{html+=`<div class="team-card" style="border-left-color:#c62828"><span class="role">Head Manager</span><h4>${p.name}</h4><div style="font-size:0.82em">${p.email}</div></div>`;});
+  TEAM.filter(t=>t.role==='Chapter Lead').forEach(p=>{html+=`<div class="team-card" style="border-left-color:#ff6f00"><span class="role">Chapter Lead</span><h4>${p.name}</h4><div style="font-size:0.82em">${p.email}</div><div style="font-size:0.82em"><b>Celulas:</b> ${p.celula}</div></div>`;});
+  TEAM.filter(t=>t.role==='QA Lead').sort((a,b)=>a.celula.localeCompare(b.celula)).forEach(p=>{const c=Object.keys(colors).find(k=>p.celula.includes(k))||'';html+=`<div class="team-card" style="border-left-color:${colors[c]||'#757575'}"><span class="role">${p.celula} - ${p.pod}</span><h4>${p.name}</h4><div style="font-size:0.82em">${p.email}</div></div>`;});
+  html+='</div>';grid.innerHTML=html;
+}
+function renderRules(){
+  const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  document.getElementById('feriadosList').innerHTML=FERIADOS.map(f=>{
+    const parts=f.md.split('-');
+    return `<div style="background:#fff9c4;padding:8px 12px;border-radius:6px;border-left:3px solid #FEE685;font-size:0.85em"><strong>${parseInt(parts[1])} ${months[parseInt(parts[0])-1]}</strong> - ${f.name}</div>`;
+  }).join('');
+}
+function renderBlocked(){
+  const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const grouped={};
+  BLOCKED_DATES.sort((a,b)=>a.date.localeCompare(b.date)).forEach(b=>{
+    const m=parseInt(b.date.substring(5,7))-1;
+    if(!grouped[m])grouped[m]=[];
+    grouped[m].push(b);
+  });
+  let html='';
+  Object.keys(grouped).sort((a,b)=>a-b).forEach(m=>{
+    html+=`<div style="margin-bottom:15px;background:#f9f9f9;padding:12px;border-radius:8px"><strong style="color:#1a237e;font-size:1em">${months[m]}</strong> <span style="font-size:0.8em;color:#666">(${grouped[m].length} fechas)</span><div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">`;
+    grouped[m].forEach(b=>{
+      const day=parseInt(b.date.substring(8,10));
+      const idx=BLOCKED_DATES.indexOf(b);
+      html+=`<span style="background:#e1bee7;color:#4a148c;padding:5px 10px;border-radius:4px;font-size:0.85em;display:inline-flex;align-items:center;gap:6px">${day} - ${b.reason} <span onclick="removeBlocked(${idx})" style="cursor:pointer;color:#c62828;font-weight:bold;font-size:1.1em" title="Eliminar">&times;</span></span>`;
+    });
+    html+='</div></div>';
+  });
+  if(!BLOCKED_DATES.length)html='<p style="color:#999;font-size:0.85em">No hay fechas bloqueadas configuradas</p>';
+  document.getElementById('blockedList').innerHTML=html;
+}
+function saveBlockedToStorage(){
+  localStorage.setItem('blocked_dates',JSON.stringify(BLOCKED_DATES));
+  localStorage.setItem('blocked_dates_removed',JSON.stringify(REMOVED_BLOCKED));
+  localStorage.setItem('blocked_dates_version','2026-v3');
+}
+function loadBlockedFromStorage(){
+  const version=localStorage.getItem('blocked_dates_version');
+  const stored=localStorage.getItem('blocked_dates');
+  const removed=localStorage.getItem('blocked_dates_removed');
+  if(stored && version==='2026-v3'){
+    BLOCKED_DATES=JSON.parse(stored);
+    REMOVED_BLOCKED=removed?JSON.parse(removed):[];
+  } else {
+    REMOVED_BLOCKED=[];
+    saveBlockedToStorage();
+  }
+}
+function addBlockedDate(){
+  const date=document.getElementById('newBlockedDate').value;
+  const reason=document.getElementById('newBlockedReason').value.trim();
+  if(!date){alert('Selecciona una fecha');return;}
+  if(!reason){alert('Escribe un motivo');return;}
+  if(BLOCKED_DATES.some(b=>b.date===date)){alert('Esa fecha ya está bloqueada');return;}
+  BLOCKED_DATES.push({date,reason});
+  saveBlockedToStorage();
+  document.getElementById('newBlockedDate').value='';
+  document.getElementById('newBlockedReason').value='';
+  renderBlocked();renderCalendar();renderDatePicker();
+  const entry=[{date,person:'BLOCKED',type:'BLK',backup:'',requestDate:fmt(new Date()),chapter:'',status:reason}];
+  const params=encodeURIComponent(JSON.stringify(entry));
+  const url=SHEETS_API+'?action=save&data='+params;
+  jsonp(url,function(){});
+}
+function removeBlocked(idx){
+  if(!confirm('¿Eliminar fecha bloqueada: '+BLOCKED_DATES[idx].date+' ('+BLOCKED_DATES[idx].reason+')?'))return;
+  const removed=BLOCKED_DATES.splice(idx,1)[0];
+  REMOVED_BLOCKED.push(removed.date);
+  saveBlockedToStorage();
+  renderBlocked();renderCalendar();renderDatePicker();
+  const url=SHEETS_API+'?action=deleteBlocked&date='+encodeURIComponent(removed.date);
+  jsonp(url,function(res){if(res&&res.success)console.log('Bloqueado eliminado del Sheet');});
+}
+function resetBlockedDates(){
+  if(!confirm('Esto restaurará las fechas bloqueadas originales. Se perderán los cambios hechos. ¿Continuar?'))return;
+  localStorage.removeItem('blocked_dates');
+  localStorage.removeItem('blocked_dates_removed');
+  localStorage.removeItem('blocked_dates_version');
+  location.reload();
+}
+// ===== INIT =====
+document.getElementById('currentDate').textContent=new Date().toLocaleDateString('es-MX',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+loadBlockedFromStorage();
+loadData();
+</script>
+</body>
+</html>
