@@ -73,7 +73,7 @@ body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f0f2f5;color:#1a1a2e;}
 .dp-table td{padding:4px;text-align:center;cursor:pointer;border-radius:4px;}
 .dp-table td:hover{background:#c5cae9;}
 .dp-table td.dp-selected{background:#1a237e;color:white;font-weight:bold;}
-.dp-table td.dp-blocked{background:#e1bee7;color:#6a1b9a;cursor:not-allowed;font-size:0.7em;}
+.dp-table td.dp-blocked{background:#e1bee7;color:#6a1b9a;cursor:pointer;font-size:0.7em;}
 .dp-table td.dp-weekend{color:#999;}
 .dp-table td.dp-feriado{background:#fff9c4;color:#b71c1c;cursor:not-allowed;}
 .dp-table td.dp-empty{cursor:default;}
@@ -130,7 +130,7 @@ body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f0f2f5;color:#1a1a2e;}
   <h2 style="margin:15px 0">Nueva Solicitud de Vacaciones</h2>
   <div class="form-card">
     <div class="form-row"><label>Solicitante:</label><select id="reqPerson" onchange="updateChapterLead()"><option value="">-- Seleccionar --</option></select></div>
-    <div class="form-row"><label>Célula / POD:</label><span id="reqCelula" class="info-text">-</span></div>
+    <div class="form-row"><label>Célula:</label><span id="reqCelula" class="info-text">-</span></div>
     <div class="form-row"><label>Chapter Lead aprobador:</label><span id="reqChapter" class="info-text">-</span></div>
     <div class="form-row"><label>Fechas solicitadas:</label><div style="flex:1"><div id="selectedDatesDisplay" style="margin-bottom:8px;min-height:24px;font-size:0.85em;color:#1a237e;font-weight:500"></div><div id="datePicker" style="background:#f5f5f5;border-radius:8px;padding:10px;border:1px solid #ddd"></div><input type="hidden" id="reqDates"></div></div>
     <div class="form-row"><label>Tipo:</label><select id="reqType"><option value="V">Vacaciones</option><option value="R">Reposición</option><option value="F">Día flotante</option></select></div>
@@ -190,45 +190,35 @@ let currentYear = new Date().getFullYear();
 
 // ===== DATOS COMPARTIDOS (editar aqui para actualizar vacaciones) =====
 let VACATIONS = [
-  // === EVELYN VANESSA HERNANDEZ LUNA - Backup: Yahaira Lizbeth Gutierrez Valenzuela ===
-  {date:"2026-04-17",person:"Evelyn Vanessa Hernandez Luna",type:"V",backup:"Yahaira Lizbeth Gutierrez Valenzuela"},
-  {date:"2026-04-20",person:"Evelyn Vanessa Hernandez Luna",type:"V",backup:"Yahaira Lizbeth Gutierrez Valenzuela"},
-  // === ALBERTO GONZALEZ AGUILAR - Backup: TBD ===
-  {date:"2026-04-30",person:"Alberto Gonzalez Aguilar",type:"V",backup:""},
-  // === ARIANA MENDOZA OSORIO - Backup: Violeta Troncoso / Alberto Gonzalez ===
+  {date:"2026-04-17",person:"Evelyn Vanessa Hernández Luna",type:"V",backup:""},
+  {date:"2026-04-20",person:"Evelyn Vanessa Hernández Luna",type:"V",backup:""},
+  {date:"2026-04-30",person:"Alberto González Aguilar",type:"V",backup:""},
   {date:"2026-04-30",person:"Ariana Mendoza Osorio",type:"V",backup:"Violeta Troncoso Reyes"},
-  {date:"2026-05-04",person:"Ariana Mendoza Osorio",type:"V",backup:"Alberto Gonzalez Aguilar"},
-  {date:"2026-05-05",person:"Ariana Mendoza Osorio",type:"V",backup:"Alberto Gonzalez Aguilar"},
-  {date:"2026-05-06",person:"Ariana Mendoza Osorio",type:"V",backup:"Alberto Gonzalez Aguilar"},
-  // === JANETH PEREZ PREZA - Backup: Mayra (no en TEAM, se deja vacio) ===
+  {date:"2026-05-04",person:"Ariana Mendoza Osorio",type:"V",backup:"Alberto González Aguilar"},
+  {date:"2026-05-05",person:"Ariana Mendoza Osorio",type:"V",backup:"Alberto González Aguilar"},
+  {date:"2026-05-06",person:"Ariana Mendoza Osorio",type:"V",backup:"Alberto González Aguilar"},
   {date:"2026-04-22",person:"Janeth Perez Preza",type:"V",backup:""},
   {date:"2026-04-24",person:"Janeth Perez Preza",type:"V",backup:""},
   {date:"2026-04-27",person:"Janeth Perez Preza",type:"V",backup:""},
   {date:"2026-04-28",person:"Janeth Perez Preza",type:"V",backup:""},
   {date:"2026-04-30",person:"Janeth Perez Preza",type:"V",backup:""},
-  // === IRMA PATRICIA CONTRERAS CEJA - Backup: Eduardo Colin Hernandez ===
   {date:"2026-04-20",person:"Irma Patricia Contreras Ceja",type:"V",backup:"Eduardo Colin Hernandez"},
   {date:"2026-04-28",person:"Irma Patricia Contreras Ceja",type:"V",backup:"Eduardo Colin Hernandez"},
   {date:"2026-04-29",person:"Irma Patricia Contreras Ceja",type:"V",backup:"Eduardo Colin Hernandez"},
   {date:"2026-04-30",person:"Irma Patricia Contreras Ceja",type:"V",backup:"Eduardo Colin Hernandez"},
-  // === LUIS ALBERTO ROMAN PINA - Backup: Irma Anet Gudino Martinez ===
-  {date:"2026-05-07",person:"Luis Alberto Roman Pina",type:"V",backup:"Irma Anet Gudino Martinez"},
-  {date:"2026-05-08",person:"Luis Alberto Roman Pina",type:"V",backup:"Irma Anet Gudino Martinez"},
-  // === JULIO GOVANY HERNANDEZ VILLEGAZ - Backup: Yahaira Lizbeth Gutierrez Valenzuela ===
-  {date:"2026-05-15",person:"Julio Govany Hernandez Villegaz",type:"R",backup:"Yahaira Lizbeth Gutierrez Valenzuela"},
-  {date:"2026-05-18",person:"Julio Govany Hernandez Villegaz",type:"R",backup:"Yahaira Lizbeth Gutierrez Valenzuela"},
-  // === IRMA ANET GUDINO MARTINEZ - Backup: Violeta Troncoso Reyes ===
-  {date:"2026-05-26",person:"Irma Anet Gudino Martinez",type:"V",backup:"Violeta Troncoso Reyes"},
-  {date:"2026-05-27",person:"Irma Anet Gudino Martinez",type:"V",backup:"Violeta Troncoso Reyes"},
-  {date:"2026-05-28",person:"Irma Anet Gudino Martinez",type:"V",backup:"Violeta Troncoso Reyes"},
-  {date:"2026-05-29",person:"Irma Anet Gudino Martinez",type:"V",backup:"Violeta Troncoso Reyes"},
-  {date:"2026-06-01",person:"Irma Anet Gudino Martinez",type:"V",backup:"Violeta Troncoso Reyes"},
-  // === ALBERTO GONZALEZ AGUILAR - Backup: Raul (no en TEAM) ===
-  {date:"2026-05-15",person:"Alberto Gonzalez Aguilar",type:"V",backup:""},
-  {date:"2026-05-22",person:"Alberto Gonzalez Aguilar",type:"V",backup:""},
-  {date:"2026-05-25",person:"Alberto Gonzalez Aguilar",type:"V",backup:""},
-  {date:"2026-05-29",person:"Alberto Gonzalez Aguilar",type:"V",backup:""},
-  // === EDUARDO COLIN HERNANDEZ - Backup: Mayra (no en TEAM) ===
+  {date:"2026-05-07",person:"Luis Alberto Roman Piña",type:"V",backup:"Irma Anet Gudiño Martinez"},
+  {date:"2026-05-08",person:"Luis Alberto Roman Piña",type:"V",backup:"Irma Anet Gudiño Martinez"},
+  {date:"2026-05-15",person:"Julio Govany Hernandez Villegas",type:"R",backup:""},
+  {date:"2026-05-18",person:"Julio Govany Hernandez Villegas",type:"R",backup:""},
+  {date:"2026-05-26",person:"Irma Anet Gudiño Martinez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-05-27",person:"Irma Anet Gudiño Martinez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-05-28",person:"Irma Anet Gudiño Martinez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-05-29",person:"Irma Anet Gudiño Martinez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-06-01",person:"Irma Anet Gudiño Martinez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-05-15",person:"Alberto González Aguilar",type:"V",backup:""},
+  {date:"2026-05-22",person:"Alberto González Aguilar",type:"V",backup:""},
+  {date:"2026-05-25",person:"Alberto González Aguilar",type:"V",backup:""},
+  {date:"2026-05-29",person:"Alberto González Aguilar",type:"V",backup:""},
   {date:"2026-05-25",person:"Eduardo Colin Hernandez",type:"V",backup:""},
   {date:"2026-05-26",person:"Eduardo Colin Hernandez",type:"V",backup:""},
   {date:"2026-05-27",person:"Eduardo Colin Hernandez",type:"V",backup:""},
@@ -236,55 +226,38 @@ let VACATIONS = [
   {date:"2026-05-29",person:"Eduardo Colin Hernandez",type:"V",backup:""},
   {date:"2026-06-01",person:"Eduardo Colin Hernandez",type:"V",backup:""},
   {date:"2026-06-02",person:"Eduardo Colin Hernandez",type:"V",backup:""},
-  // === CRISTIAN MIGUEL HERNANDEZ MEJIA - Backup: Raul (no en TEAM) ===
   {date:"2026-06-03",person:"Christian Miguel Hernandez Mejia",type:"V",backup:""},
-  // === RAUL MENECES (no en TEAM - se usa nombre aproximado) ===
-  {date:"2026-06-17",person:"Raul Meneces",type:"V",backup:"Alberto Gonzalez Aguilar"},
-  {date:"2026-06-18",person:"Raul Meneces",type:"V",backup:"Alberto Gonzalez Aguilar"},
-  {date:"2026-06-19",person:"Raul Meneces",type:"V",backup:"Christian Miguel Hernandez Mejia"},
-  {date:"2026-06-22",person:"Raul Meneces",type:"V",backup:"Christian Miguel Hernandez Mejia"},
-  {date:"2026-08-25",person:"Raul Meneces",type:"V",backup:"Alberto Gonzalez Aguilar"},
-  {date:"2026-09-28",person:"Raul Meneces",type:"V",backup:"Christian Miguel Hernandez Mejia"},
-  {date:"2026-09-29",person:"Raul Meneces",type:"V",backup:"Christian Miguel Hernandez Mejia"},
-  {date:"2026-09-30",person:"Raul Meneces",type:"V",backup:"Christian Miguel Hernandez Mejia"},
-  // === ADRIANA SOLIS REBOLLEDO - Backup: Irma Anet Gudino Martinez ===
-  {date:"2026-07-03",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
-  {date:"2026-07-24",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
-  {date:"2026-08-05",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
-  {date:"2026-08-06",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
-  {date:"2026-08-07",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
-  {date:"2026-08-10",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
-  {date:"2026-08-11",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
-  {date:"2026-08-12",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
-  {date:"2026-08-13",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
-  {date:"2026-08-14",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudino Martinez"},
-  // === EVELYN VANESSA HERNANDEZ LUNA - Backup: Yahaira/Violeta ===
-  {date:"2026-06-18",person:"Evelyn Vanessa Hernandez Luna",type:"V",backup:"Yahaira Lizbeth Gutierrez Valenzuela"},
-  {date:"2026-07-03",person:"Evelyn Vanessa Hernandez Luna",type:"V",backup:"Violeta Troncoso Reyes"},
-  // === ERIKA LARA MENDEZ - Backup: Violeta Troncoso Reyes ===
-  {date:"2026-06-19",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
-  {date:"2026-07-06",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
-  {date:"2026-07-17",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
-  {date:"2026-07-30",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
-  {date:"2026-07-31",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
-  {date:"2026-08-03",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
-  {date:"2026-08-04",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
-  {date:"2026-08-05",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
-  {date:"2026-08-06",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
-  {date:"2026-08-07",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
-  {date:"2026-08-10",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
-  {date:"2026-08-11",person:"Erika Lara Mendez",type:"V",backup:"Violeta Troncoso Reyes"},
-  // === RICARDO ERICK ORTEGA RAMOS - Backup: Veronica Patricia Alpizar Gonzalez ===
+  {date:"2026-07-03",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudiño Martinez"},
+  {date:"2026-07-24",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudiño Martinez"},
+  {date:"2026-08-05",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudiño Martinez"},
+  {date:"2026-08-06",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudiño Martinez"},
+  {date:"2026-08-07",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudiño Martinez"},
+  {date:"2026-08-10",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudiño Martinez"},
+  {date:"2026-08-11",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudiño Martinez"},
+  {date:"2026-08-12",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudiño Martinez"},
+  {date:"2026-08-13",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudiño Martinez"},
+  {date:"2026-08-14",person:"Adriana Solis Rebolledo",type:"V",backup:"Irma Anet Gudiño Martinez"},
+  {date:"2026-06-18",person:"Evelyn Vanessa Hernández Luna",type:"V",backup:""},
+  {date:"2026-07-03",person:"Evelyn Vanessa Hernández Luna",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-06-19",person:"Erika Lara Méndez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-07-06",person:"Erika Lara Méndez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-07-17",person:"Erika Lara Méndez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-07-30",person:"Erika Lara Méndez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-07-31",person:"Erika Lara Méndez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-03",person:"Erika Lara Méndez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-04",person:"Erika Lara Méndez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-05",person:"Erika Lara Méndez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-06",person:"Erika Lara Méndez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-07",person:"Erika Lara Méndez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-10",person:"Erika Lara Méndez",type:"V",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-11",person:"Erika Lara Méndez",type:"V",backup:"Violeta Troncoso Reyes"},
   {date:"2026-06-12",person:"Ricardo Erick Ortega Ramos",type:"V",backup:"Veronica Patricia Alpizar Gonzalez"},
   {date:"2026-06-19",person:"Ricardo Erick Ortega Ramos",type:"V",backup:"Veronica Patricia Alpizar Gonzalez"},
-  // === JANETH PEREZ PREZA - Backup: Julio Govany ===
-  {date:"2026-06-22",person:"Janeth Perez Preza",type:"V",backup:"Julio Govany Hernandez Villegaz"},
-  {date:"2026-07-03",person:"Janeth Perez Preza",type:"V",backup:"Julio Govany Hernandez Villegaz"},
-  {date:"2026-07-06",person:"Janeth Perez Preza",type:"V",backup:"Julio Govany Hernandez Villegaz"},
-  // === JULIO GOVANY HERNANDEZ VILLEGAZ - Backup: Violeta Troncoso Reyes ===
-  {date:"2026-07-15",person:"Julio Govany Hernandez Villegaz",type:"R",backup:"Violeta Troncoso Reyes"},
-  {date:"2026-07-17",person:"Julio Govany Hernandez Villegaz",type:"R",backup:"Violeta Troncoso Reyes"},
-  // === INGRYD PAMELA SANCHEZ GONZALEZ - Backup: Violeta Troncoso Reyes ===
+  {date:"2026-06-22",person:"Janeth Perez Preza",type:"V",backup:"Julio Govany Hernandez Villegas"},
+  {date:"2026-07-03",person:"Janeth Perez Preza",type:"V",backup:"Julio Govany Hernandez Villegas"},
+  {date:"2026-07-06",person:"Janeth Perez Preza",type:"V",backup:"Julio Govany Hernandez Villegas"},
+  {date:"2026-07-15",person:"Julio Govany Hernandez Villegas",type:"R",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-07-17",person:"Julio Govany Hernandez Villegas",type:"R",backup:"Violeta Troncoso Reyes"},
   {date:"2026-07-02",person:"Ingryd Pamela Sanchez Gonzalez",type:"V",backup:"Violeta Troncoso Reyes"},
   {date:"2026-07-03",person:"Ingryd Pamela Sanchez Gonzalez",type:"V",backup:"Violeta Troncoso Reyes"},
   {date:"2026-07-06",person:"Ingryd Pamela Sanchez Gonzalez",type:"V",backup:"Violeta Troncoso Reyes"},
@@ -292,17 +265,8 @@ let VACATIONS = [
   {date:"2026-07-08",person:"Ingryd Pamela Sanchez Gonzalez",type:"V",backup:"Violeta Troncoso Reyes"},
   {date:"2026-07-09",person:"Ingryd Pamela Sanchez Gonzalez",type:"V",backup:"Violeta Troncoso Reyes"},
   {date:"2026-07-10",person:"Ingryd Pamela Sanchez Gonzalez",type:"V",backup:"Violeta Troncoso Reyes"},
-  // === CARLOS GARET GARCIA ZARAGOZA - Backup: Ingryd Pamela Sanchez Gonzalez ===
-  {date:"2026-07-20",person:"Carlos Garet Garcia Zaragoza",type:"V",backup:"Ingryd Pamela Sanchez Gonzalez"},
-  {date:"2026-07-21",person:"Carlos Garet Garcia Zaragoza",type:"V",backup:"Ingryd Pamela Sanchez Gonzalez"},
-  {date:"2026-07-22",person:"Carlos Garet Garcia Zaragoza",type:"V",backup:"Ingryd Pamela Sanchez Gonzalez"},
-  {date:"2026-07-23",person:"Carlos Garet Garcia Zaragoza",type:"V",backup:"Ingryd Pamela Sanchez Gonzalez"},
-  {date:"2026-07-24",person:"Carlos Garet Garcia Zaragoza",type:"V",backup:"Ingryd Pamela Sanchez Gonzalez"},
-  {date:"2026-07-27",person:"Carlos Garet Garcia Zaragoza",type:"V",backup:"Ingryd Pamela Sanchez Gonzalez"},
-  {date:"2026-07-28",person:"Carlos Garet Garcia Zaragoza",type:"V",backup:"Ingryd Pamela Sanchez Gonzalez"},
-  // === MARIA GABRIELA PEREZ LOPEZ - Backup: Violeta Troncoso / Irma Anet ===
-  {date:"2026-07-24",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Irma Anet Gudino Martinez"},
-  {date:"2026-07-25",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Irma Anet Gudino Martinez"},
+  {date:"2026-07-24",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Irma Anet Gudiño Martinez"},
+  {date:"2026-07-25",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Irma Anet Gudiño Martinez"},
   {date:"2026-08-17",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Violeta Troncoso Reyes"},
   {date:"2026-08-18",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Violeta Troncoso Reyes"},
   {date:"2026-08-19",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Violeta Troncoso Reyes"},
@@ -313,35 +277,29 @@ let VACATIONS = [
   {date:"2026-09-11",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Violeta Troncoso Reyes"},
   {date:"2026-09-14",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Violeta Troncoso Reyes"},
   {date:"2026-09-15",person:"Maria Gabriela Perez Lopez",type:"V",backup:"Violeta Troncoso Reyes"},
-  // === LUCERO HERAS VAZQUEZ - Backup: Yahaira Lizbeth Gutierrez Valenzuela ===
-  {date:"2026-08-17",person:"Lucero Heras Vazquez",type:"V",backup:"Yahaira Lizbeth Gutierrez Valenzuela"},
-  {date:"2026-08-18",person:"Lucero Heras Vazquez",type:"V",backup:"Yahaira Lizbeth Gutierrez Valenzuela"},
-  {date:"2026-08-19",person:"Lucero Heras Vazquez",type:"V",backup:"Yahaira Lizbeth Gutierrez Valenzuela"},
-  {date:"2026-08-20",person:"Lucero Heras Vazquez",type:"V",backup:"Yahaira Lizbeth Gutierrez Valenzuela"},
-  // === YAHAIRA LIZBETH GUTIERREZ VALENZUELA - Backup: Violeta Troncoso Reyes ===
-  {date:"2026-07-22",person:"Yahaira Lizbeth Gutierrez Valenzuela",type:"R",backup:"Violeta Troncoso Reyes"},
-  {date:"2026-08-28",person:"Yahaira Lizbeth Gutierrez Valenzuela",type:"R",backup:"Violeta Troncoso Reyes"},
+  {date:"2026-08-17",person:"Lucero Heras Vázquez",type:"V",backup:""},
+  {date:"2026-08-18",person:"Lucero Heras Vázquez",type:"V",backup:""},
+  {date:"2026-08-19",person:"Lucero Heras Vázquez",type:"V",backup:""},
+  {date:"2026-08-20",person:"Lucero Heras Vázquez",type:"V",backup:""},
 ];
 let HISTORY = [
-  {requestDate:"2026-04-01",person:"Evelyn Vanessa Hernandez Luna",dates:"17-Apr, 20-Apr",type:"V",backup:"Yahaira Lizbeth Gutierrez Valenzuela",chapter:"Jessica Lobato Monzalvo",status:"Aprobado"},
-  {requestDate:"2026-04-01",person:"Alberto Gonzalez Aguilar",dates:"30-Apr",type:"V",backup:"TBD",chapter:"Jose Benjamin Mendez Gomez",status:"Aprobado"},
-  {requestDate:"2026-04-01",person:"Ariana Mendoza Osorio",dates:"30-Apr, 4-May, 5-May, 6-May",type:"V",backup:"Violeta Troncoso Reyes / Alberto Gonzalez Aguilar",chapter:"Jose Alfonso Santillan Rosete",status:"Aprobado"},
-  {requestDate:"2026-03-25",person:"Janeth Perez Preza",dates:"22-Apr, 24-Apr, 27-Apr, 28-Apr, 30-Apr",type:"V",backup:"Mayra Salazar",chapter:"Jose Alfonso Santillan Rosete",status:"Aprobado"},
-  {requestDate:"2026-04-01",person:"Irma Patricia Contreras Ceja",dates:"20-Apr, 28-Apr, 29-Apr, 30-Apr",type:"V",backup:"Eduardo Colin Hernandez",chapter:"Jose Alfonso Santillan Rosete",status:"Aprobado"},
-  {requestDate:"2026-04-28",person:"Luis Alberto Roman Pina",dates:"7-May, 8-May",type:"V",backup:"Irma Anet Gudino Martinez",chapter:"Jessica Lobato Monzalvo",status:"Aprobado"},
-  {requestDate:"2026-05-08",person:"Julio Govany Hernandez Villegaz",dates:"15-May, 18-May",type:"R",backup:"Yahaira Lizbeth Gutierrez Valenzuela",chapter:"Jessica Lobato Monzalvo",status:"Aprobado"},
-  {requestDate:"2026-05-08",person:"Irma Anet Gudino Martinez",dates:"26-May, 27-May, 28-May, 29-May, 1-Jun",type:"V",backup:"Violeta Troncoso Reyes",chapter:"Jose Benjamin Mendez Gomez",status:"Aprobado"},
-  {requestDate:"2026-05-08",person:"Alberto Gonzalez Aguilar",dates:"15-May, 22-May, 25-May, 29-May",type:"V",backup:"Raul Meneces",chapter:"Jose Benjamin Mendez Gomez",status:"Aprobado"},
-  {requestDate:"2026-05-12",person:"Eduardo Colin Hernandez",dates:"25-May, 26-May, 27-May, 28-May, 29-May, 1-Jun, 2-Jun",type:"V",backup:"Mayra Salazar",chapter:"Jose Alfonso Santillan Rosete",status:"Aprobado"},
-  {requestDate:"2026-05-26",person:"Christian Miguel Hernandez Mejia",dates:"3-Jun",type:"V",backup:"Raul Meneces",chapter:"Jose Alfonso Santillan Rosete",status:"Aprobado"},
-  {requestDate:"2026-06-01",person:"Raul Meneces",dates:"17-Jun, 18-Jun, 19-Jun, 22-Jun, 25-Aug, 28-Sep, 29-Sep, 30-Sep",type:"V",backup:"Alberto Gonzalez Aguilar / Christian Miguel Hernandez Mejia",chapter:"Jose Alfonso Santillan Rosete",status:"Aprobado"},
-  {requestDate:"2026-06-02",person:"Adriana Solis Rebolledo",dates:"3-Jul, 24-Jul, 5-Aug, 6-Aug, 7-Aug, 10-Aug, 11-Aug, 12-Aug, 13-Aug, 14-Aug",type:"V",backup:"Irma Anet Gudino Martinez",chapter:"Jessica Lobato Monzalvo",status:"Aprobado"},
-  {requestDate:"2026-06-03",person:"Evelyn Vanessa Hernandez Luna",dates:"18-Jun, 3-Jul",type:"V",backup:"Yahaira Lizbeth Gutierrez Valenzuela / Violeta Troncoso Reyes",chapter:"Jessica Lobato Monzalvo",status:"Aprobado"},
-  {requestDate:"2026-06-03",person:"Abigail Vega Cortez",dates:"14-Jul, 15-Jul, 16-Jul, 17-Jul",type:"V",backup:"Violeta Troncoso Reyes / Julio Govany Hernandez Villegaz",chapter:"Jessica Lobato Monzalvo",status:"Aprobado"},
-  {requestDate:"2026-06-04",person:"Erika Lara Mendez",dates:"19-Jun, 6-Jul, 17-Jul, 30-Jul, 31-Jul, 3-Aug, 4-Aug, 5-Aug, 6-Aug, 7-Aug, 10-Aug, 11-Aug",type:"V",backup:"Violeta Troncoso Reyes",chapter:"Jose Alfonso Santillan Rosete",status:"Aprobado"},
-  {requestDate:"2026-06-04",person:"Ricardo Erick Ortega Ramos",dates:"12-Jun, 19-Jun",type:"V",backup:"Veronica Patricia Alpizar Gonzalez",chapter:"Jose Alfonso Santillan Rosete",status:"Aprobado"},
-  {requestDate:"2026-06-04",person:"Janeth Perez Preza",dates:"22-Jun, 3-Jul, 6-Jul",type:"V",backup:"Julio Govany Hernandez Villegaz",chapter:"Jose Alfonso Santillan Rosete",status:"Aprobado"},
-  {requestDate:"2026-06-15",person:"Julio Govany Hernandez Villegaz",dates:"15-Jul, 17-Jul",type:"R",backup:"Violeta Troncoso Reyes",chapter:"Jessica Lobato Monzalvo",status:"Pendiente"},
+  {requestDate:"2026-04-01",person:"Evelyn Vanessa Hernández Luna",dates:"17-Apr, 20-Apr",type:"V",backup:"",chapter:"Jessica Lobato Monzalvo",status:"Aprobado"},
+  {requestDate:"2026-04-01",person:"Alberto González Aguilar",dates:"30-Apr",type:"V",backup:"",chapter:"José Benjamín Méndez Gómez",status:"Aprobado"},
+  {requestDate:"2026-04-01",person:"Ariana Mendoza Osorio",dates:"30-Apr, 4-May, 5-May, 6-May",type:"V",backup:"Violeta Troncoso Reyes / Alberto González Aguilar",chapter:"José Alfonso Santillan Rosete",status:"Aprobado"},
+  {requestDate:"2026-03-25",person:"Janeth Perez Preza",dates:"22-Apr, 24-Apr, 27-Apr, 28-Apr, 30-Apr",type:"V",backup:"",chapter:"José Alfonso Santillan Rosete",status:"Aprobado"},
+  {requestDate:"2026-04-01",person:"Irma Patricia Contreras Ceja",dates:"20-Apr, 28-Apr, 29-Apr, 30-Apr",type:"V",backup:"Eduardo Colin Hernandez",chapter:"José Alfonso Santillan Rosete",status:"Aprobado"},
+  {requestDate:"2026-04-28",person:"Luis Alberto Roman Piña",dates:"7-May, 8-May",type:"V",backup:"Irma Anet Gudiño Martinez",chapter:"Jessica Lobato Monzalvo",status:"Aprobado"},
+  {requestDate:"2026-05-08",person:"Julio Govany Hernandez Villegas",dates:"15-May, 18-May",type:"R",backup:"",chapter:"Jessica Lobato Monzalvo",status:"Aprobado"},
+  {requestDate:"2026-05-08",person:"Irma Anet Gudiño Martinez",dates:"26-May, 27-May, 28-May, 29-May, 1-Jun",type:"V",backup:"Violeta Troncoso Reyes",chapter:"José Benjamín Méndez Gómez",status:"Aprobado"},
+  {requestDate:"2026-05-08",person:"Alberto González Aguilar",dates:"15-May, 22-May, 25-May, 29-May",type:"V",backup:"",chapter:"José Benjamín Méndez Gómez",status:"Aprobado"},
+  {requestDate:"2026-05-12",person:"Eduardo Colin Hernandez",dates:"25-May, 26-May, 27-May, 28-May, 29-May, 1-Jun, 2-Jun",type:"V",backup:"",chapter:"José Alfonso Santillan Rosete",status:"Aprobado"},
+  {requestDate:"2026-05-26",person:"Christian Miguel Hernandez Mejia",dates:"3-Jun",type:"V",backup:"",chapter:"José Alfonso Santillan Rosete",status:"Aprobado"},
+  {requestDate:"2026-06-02",person:"Adriana Solis Rebolledo",dates:"3-Jul, 24-Jul, 5-Aug, 6-Aug, 7-Aug, 10-Aug, 11-Aug, 12-Aug, 13-Aug, 14-Aug",type:"V",backup:"Irma Anet Gudiño Martinez",chapter:"Jessica Lobato Monzalvo",status:"Aprobado"},
+  {requestDate:"2026-06-03",person:"Evelyn Vanessa Hernández Luna",dates:"18-Jun, 3-Jul",type:"V",backup:"Violeta Troncoso Reyes",chapter:"Jessica Lobato Monzalvo",status:"Aprobado"},
+  {requestDate:"2026-06-04",person:"Erika Lara Méndez",dates:"19-Jun, 6-Jul, 17-Jul, 30-Jul, 31-Jul, 3-Aug, 4-Aug, 5-Aug, 6-Aug, 7-Aug, 10-Aug, 11-Aug",type:"V",backup:"Violeta Troncoso Reyes",chapter:"José Alfonso Santillan Rosete",status:"Aprobado"},
+  {requestDate:"2026-06-04",person:"Ricardo Erick Ortega Ramos",dates:"12-Jun, 19-Jun",type:"V",backup:"Veronica Patricia Alpizar Gonzalez",chapter:"José Alfonso Santillan Rosete",status:"Aprobado"},
+  {requestDate:"2026-06-04",person:"Janeth Perez Preza",dates:"22-Jun, 3-Jul, 6-Jul",type:"V",backup:"Julio Govany Hernandez Villegas",chapter:"José Alfonso Santillan Rosete",status:"Aprobado"},
+  {requestDate:"2026-06-15",person:"Julio Govany Hernandez Villegas",dates:"15-Jul, 17-Jul",type:"R",backup:"Violeta Troncoso Reyes",chapter:"Jessica Lobato Monzalvo",status:"Pendiente"},
   {requestDate:"2026-06-17",person:"Ingryd Pamela Sanchez Gonzalez",dates:"2-Jul, 3-Jul, 6-Jul, 7-Jul, 8-Jul, 9-Jul, 10-Jul",type:"V",backup:"Violeta Troncoso Reyes",chapter:"Jessica Lobato Monzalvo",status:"Pendiente"},
 ];
 let BLOCKED_DATES = [
@@ -380,40 +338,78 @@ let REMOVED_BLOCKED = [];
 <script>
 // ===== TEAM =====
 const TEAM = [
-  {name:"Beatriz Adriana Perez Carballo",email:"bperezca@aeromexico.com",celula:"N/A",pod:"N/A",role:"Head Manager",chapter:null},
-  {name:"Jessica Lobato Monzalvo",email:"jlobatom@aeromexico.com",celula:"Shopping & Booking / User Management",pod:"N/A",role:"Chapter Lead",chapter:null},
-  {name:"Jose Benjamin Mendez Gomez",email:"jmendezg@aeromexico.com",celula:"Reliability / Automation",pod:"N/A",role:"Chapter Lead",chapter:null},
-  {name:"Jose Alfonso Santillan Rosete",email:"jsantillan@aeromexico.com",celula:"Day of Travel / My Trips",pod:"N/A",role:"Chapter Lead",chapter:null},
-  {name:"Abraham Ortega Ranon",email:"aortegara@aeromexico.com",celula:"Shopping & Booking",pod:"Shopping&Booking MFE",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
-  {name:"Evelyn Vanessa Hernandez Luna",email:"ehernandezl@aeromexico.com",celula:"Shopping & Booking",pod:"Booking APP",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
-  {name:"Jose Roberto Castellanos Vargas",email:"jrcastellanosv@aeromexico.com",celula:"Shopping & Booking",pod:"Booking BE",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
-  {name:"Luis Alberto Roman Pina",email:"lromanp@aeromexico.com",celula:"Shopping & Booking",pod:"Booking WEB",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
-  {name:"Adriana Solis Rebolledo",email:"asolisre@aeromexico.com",celula:"User Management",pod:"Profile WEB",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
-  {name:"Carlos Garet Garcia Zaragoza",email:"cgarciaz@aeromexico.com",celula:"User Management",pod:"Profile APP",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
-  {name:"Ingryd Pamela Sanchez Gonzalez",email:"isanchezgo@aeromexico.com",celula:"User Management",pod:"Profile BE",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
-  {name:"Lucero Heras Vazquez",email:"lheras@aeromexico.com",celula:"User Management",pod:"Corporate",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
-  {name:"Maria Gabriela Perez Lopez",email:"mperezlopez@aeromexico.com",celula:"User Management",pod:"Profile MFE",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
-  {name:"Eduardo Colin Hernandez",email:"ecolin@aeromexico.com",celula:"Day of Travel",pod:"CKI WEB",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
-  {name:"Erika Lara Mendez",email:"elaram@aeromexico.com",celula:"Day of Travel",pod:"Flawless",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
-  {name:"Erik Abinadi Tavera Torrez",email:"etavera@aeromexico.com",celula:"Day of Travel",pod:"Kioskos SSBD",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
-  {name:"Irma Patricia Contreras Ceja",email:"icontreras@aeromexico.com",celula:"Day of Travel",pod:"CKI APP",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
-  {name:"Ulises Romario Moreno Flores",email:"umorenof@aeromexico.com",celula:"Day of Travel",pod:"CKI BE",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
-  {name:"Ricardo Erick Ortega Ramos",email:"reortegar@aeromexico.com",celula:"Day of Travel",pod:"Kioskos",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
-  {name:"Ana Teresa Alfaro Arteaga",email:"aalfaroa@aeromexico.com",celula:"My Trips",pod:"Ancillaries",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
-  {name:"Ariana Mendoza Osorio",email:"amendozao@aeromexico.com",celula:"My Trips",pod:"Travel Hub WEB",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
-  {name:"Christian Miguel Hernandez Mejia",email:"chernandezme@aeromexico.com",celula:"My Trips",pod:"My Trips BE",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
-  {name:"Javier Aram Balcazar Lopez",email:"jbalcazar@aeromexico.com",celula:"My Trips",pod:"SelfReacomm BE",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
-  {name:"Janeth Perez Preza",email:"jperezpr@aeromexico.com",celula:"My Trips",pod:"Travel Hub APP",role:"QA Lead",chapter:"Jose Alfonso Santillan Rosete"},
-  {name:"Violeta Troncoso Reyes",email:"vtroncoso@aeromexico.com",celula:"Reliability",pod:"N/A",role:"QA Lead",chapter:"Jose Benjamin Mendez Gomez"},
-  {name:"Yahaira Lizbeth Gutierrez Valenzuela",email:"ygutierrezv@aeromexico.com",celula:"Reliability",pod:"N/A",role:"QA Lead",chapter:"Jose Benjamin Mendez Gomez"},
-  {name:"Irma Anet Gudino Martinez",email:"igudino@aeromexico.com",celula:"Reliability",pod:"N/A",role:"QA Lead",chapter:"Jose Benjamin Mendez Gomez"},
-  {name:"Julio Govany Hernandez Villegaz",email:"jghernandezv@aeromexico.com",celula:"User Management",pod:"Payments BE",role:"QA Lead",chapter:"Jessica Lobato Monzalvo"},
-  {name:"Veronica Patricia Alpizar Gonzalez",email:"valpizarg@aeromexico.com",celula:"Reliability",pod:"N/A",role:"QA Lead",chapter:"Jose Benjamin Mendez Gomez"},
-  {name:"Alberto Gonzalez Aguilar",email:"agonzalezagu@aeromexico.com",celula:"Automation",pod:"N/A",role:"QA Lead",chapter:"Jose Benjamin Mendez Gomez"},
-  {name:"Gibran Quintero Castro",email:"gquinteroc@aeromexico.com",celula:"Automation",pod:"N/A",role:"QA Lead",chapter:"Jose Benjamin Mendez Gomez"},
-  {name:"Gerardo Santos Hernandez",email:"gsantosh@aeromexico.com",celula:"Automation",pod:"N/A",role:"QA Lead",chapter:"Jose Benjamin Mendez Gomez"},
-  {name:"Rodolfo de la Rosa Valenzuela",email:"rdelaro@aeromexico.com",celula:"Automation",pod:"N/A",role:"QA Lead",chapter:"Jose Benjamin Mendez Gomez"},
+  {name:"Beatriz Adriana Perez Carballo",email:"bperezca@aeromexico.com",celula:"N/A",role:"Head Manager",chapter:null},
+  {name:"Jessica Lobato Monzalvo",email:"jlobatom@aeromexico.com",celula:"",role:"Chapter Lead",chapter:null},
+  {name:"José Benjamín Méndez Gómez",email:"jmendezg@aeromexico.com",celula:"",role:"Chapter Lead",chapter:null},
+  {name:"José Alfonso Santillan Rosete",email:"jsantillan@aeromexico.com",celula:"",role:"Chapter Lead",chapter:null},
+  {name:"Adriana Solis Rebolledo",email:"asolisre@aeromexico.com",celula:"Profile - WEB",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Alberto González Aguilar",email:"agonzalezagu@aeromexico.com",celula:"Automation & Performance",role:"QA Engineer",chapter:"José Benjamín Méndez Gómez"},
+  {name:"Ana Teresa Alfaro Arteaga",email:"aalfaroa@aeromexico.com",celula:"Ancillaries - BE",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Ariana Mendoza Osorio",email:"amendozao@aeromexico.com",celula:"Travel Hub - WEB",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Brandon Vargas Bolaños",email:"bvargasbo@aeromexico.com",celula:"Booking 2.0",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Eduardo Colin Hernandez",email:"ecolin@aeromexico.com",celula:"CKI - WEB",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Gerardo Santos Hernandez",email:"gsantosh@aeromexico.com",celula:"Booking - BE Automatización",role:"QA Engineer",chapter:"José Benjamín Méndez Gómez"},
+  {name:"Ingryd Pamela Sanchez Gonzalez",email:"isanchezgo@aeromexico.com",celula:"Profile - BE",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Irma Anet Gudiño Martinez",email:"igudino@aeromexico.com",celula:"Incident Support",role:"QA Engineer",chapter:"José Benjamín Méndez Gómez"},
+  {name:"Irma Patricia Contreras Ceja",email:"icontreras@aeromexico.com",celula:"CKI - APP",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Janeth Perez Preza",email:"jperezpr@aeromexico.com",celula:"Travel Hub - APP",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Jose Roberto Castellanos Vargas",email:"jrcastellanosv@aeromexico.com",celula:"Booking - BE",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Lucero Heras Vázquez",email:"lheras@aeromexico.com",celula:"Corporate",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Maria Gabriela Perez Lopez",email:"mperezlopez@aeromexico.com",celula:"Ancillaries 2.0",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Josué Esaú Ortiz Castillo",email:"jeortizc@aeromexico.com",celula:"Kioskos SSBD",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Mayra Alejandra Salazar Vázquez",email:"msalazarva@aeromexico.com",celula:"Incident Support",role:"QA Engineer",chapter:"José Benjamín Méndez Gómez"},
+  {name:"Alberto Wenceslao Mora Garcia",email:"amoraga@aeromexico.com",celula:"Kioskos SSBD",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Leopoldo Alexander Mora Sosa",email:"lmoras@aeromexico.com",celula:"Profile - BE",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Alan Ramon Zamudio Arroyo",email:"azamudioar@aeromexico.com",celula:"Payments 2.0",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Abraham Ortega Rañón",email:"aortegara@aeromexico.com",celula:"Booking 2.0",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Erik Abinadi Tavera Torres",email:"etavera@aeromexico.com",celula:"Kioskos Ecomm",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Erika Lara Méndez",email:"elaram@aeromexico.com",celula:"Flawless",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Ricardo Erick Ortega Ramos",email:"reortegar@aeromexico.com",celula:"Kioskos SSBD",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Rodolfo De La Rosa Valenzuela",email:"rdelaro@aeromexico.com",celula:"Automation & Performance",role:"QA Engineer",chapter:"José Benjamín Méndez Gómez"},
+  {name:"Edison Andres Guirales",email:"eguirales@aeromexico.com",celula:"Payments 2.0",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Jairo Andres Romero Cruz",email:"jromerocr@aeromexico.com",celula:"Profile 2.0",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Miguel Ángel Mendoza Reyes",email:"mmendozar@aeromexico.com",celula:"CKI - WEB",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Vicente Esteban Valenzuela Cortes",email:"vvalenzuelac@aeromexico.com",celula:"CKI - APP",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Elvis Rafael Pérez Gutierrez",email:"eperezg@aeromexico.com",celula:"CKI - BE",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Jose Antonio Calderón Ibarra",email:"jcalderoni@aeromexico.com",celula:"CKI - BE",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Carlos Eduardo Villa Sosa",email:"cvillaso@aeromexico.com",celula:"Kioskos Ecomm",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Abilene Monserrath Elias Garcia",email:"aelias@aeromexico.com",celula:"Kioskos Ecomm",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Gerardo Arriola Sanchez",email:"garriola@aeromexico.com",celula:"Kioskos Ecomm",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Ana Daniela Fernandez Romero",email:"afernandezro@aeromexico.com",celula:"Flawless",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Jose Antonio Soto Hernández",email:"jsotoh@aeromexico.com",celula:"Flawless",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Veronica Patricia Alpizar Gonzalez",email:"valpizarg@aeromexico.com",celula:"Kioskos",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Alan Enrique Rodriguez de Luna",email:"arodriguezdelun@aeromexico.com",celula:"Travel Hub - WEB",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"John Alexander Parra Lopez",email:"jparral@aeromexico.com",celula:"Travel Hub - WEB",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Alan Alfredo Esparza Barraza",email:"aesparzab@aeromexico.com",celula:"Travel Hub - APP",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Jesús Jonnathan Salinas Simon",email:"jsalinass@aeromexico.com",celula:"Ancillaries - BE",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Andrés Felipe Obando Reinoso",email:"aobando@aeromexico.com",celula:"Ancillaries - BE",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Javier Aram Balcazar Lopez",email:"jbalcazar@aeromexico.com",celula:"Self Reacomm",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Larry Alonso Padilla Duarte",email:"larpadilla@aeromexico.com",celula:"Self Reacomm",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Christian Miguel Hernandez Mejia",email:"chernandezme@aeromexico.com",celula:"My Trips",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Carlos Andrés Lenis Fandino",email:"clenis@aeromexico.com",celula:"My Trips",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Jonathan Conrado Marín Benavides",email:"jmarinb@aeromexico.com",celula:"My Trips",role:"QA Engineer",chapter:"José Alfonso Santillan Rosete"},
+  {name:"Abigail Flores Cruz",email:"aflorescr@aeromexico.com",celula:"Profile - WEB",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Julio Govany Hernandez Villegas",email:"jghernandezv@aeromexico.com",celula:"Incident Support",role:"QA Engineer",chapter:"José Benjamín Méndez Gómez"},
+  {name:"Jessica Morán Camino",email:"jmoranc@aeromexico.com",celula:"TestRail - CloudTest - Error rate Report - Metrics",role:"QA Engineer",chapter:"José Benjamín Méndez Gómez"},
+  {name:"Violeta Troncoso Reyes",email:"vtroncoso@aeromexico.com",celula:"TestRail - CloudTest - Error rate Report - Metrics",role:"QA Engineer",chapter:"José Benjamín Méndez Gómez"},
+  {name:"Gibran Quintero Castro",email:"gquinteroc@aeromexico.com",celula:"Marketplace / Automation & Performance (Emerging Engineer)",role:"QA Engineer",chapter:"José Benjamín Méndez Gómez"},
+  {name:"Raul Eduardo Ramirez Hernandez",email:"reramirez@aeromexico.com",celula:"Marketplace / Automation & Performance (Emerging Engineer)",role:"QA Engineer",chapter:"José Benjamín Méndez Gómez"},
+  {name:"Kevin Cenobio Hernandez",email:"kcenobio@aeromexico.com",celula:"Corporate",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Angel Esau Rojo Labastida",email:"arojo@aeromexico.com",celula:"Payments - BE",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Edgar Joao Herrera Perez",email:"eherrerap@aeromexico.com",celula:"Profile - BE",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Salka Güemes Ovando",email:"sguemes@aeromexico.com",celula:"Profile - APP",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Victoria Abigail Marín Martínez",email:"vmarin@aeromexico.com",celula:"Booking - APP",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Argelia Campos García",email:"acamposga@aeromexico.com",celula:"Booking - APP",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Tania Guadalupe Cervantes",email:"tcervantesg@aeromexico.com",celula:"Booking - BE",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Evelyn Vanessa Hernández Luna",email:"ehernandezl@aeromexico.com",celula:"Booking - APP",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Diego Antonio Sanmiguel Cayetano",email:"dsanmiguel@aeromexico.com",celula:"Payments - BE",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
+  {name:"Luis Alberto Roman Piña",email:"lromanp@aeromexico.com",celula:"Booking - WEB",role:"QA Engineer",chapter:"Jessica Lobato Monzalvo"},
 ];
+// La celula de cada Chapter Lead se deriva de su equipo
+TEAM.filter(t=>t.role==='Chapter Lead').forEach(l=>{l.celula=[...new Set(TEAM.filter(t=>t.chapter===l.name).map(t=>t.celula))].join(' | ');});
+// Empata nombres sin acentos/mayusculas con el equipo actual
+function normName(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim().replace('villegaz','villegas').replace('torrez','torres');}
+function canonName(s){const k=normName(s);const p=TEAM.find(x=>normName(x.name)===k);return p?p.name:null;}
 const FERIADOS=[{md:"01-01",name:"Año Nuevo"},{md:"02-03",name:"Constitución"},{md:"03-17",name:"Benito Juárez"},{md:"04-17",name:"Jueves Santo"},{md:"04-18",name:"Viernes Santo"},{md:"05-01",name:"Día del Trabajo"},{md:"05-05",name:"Batalla de Puebla"},{md:"09-15",name:"Grito de Independencia"},{md:"09-16",name:"Independencia de México"},{md:"11-17",name:"Revolución"},{md:"12-25",name:"Navidad"},{md:"12-31",name:"Fin de Año"}];
 // ===== DATE PICKER =====
 let dpMonth=new Date().getMonth(),dpYear=new Date().getFullYear(),selectedDates=[];
@@ -433,6 +429,8 @@ function renderDatePicker(){
     const isSel=selectedDates.includes(ds);
     let cls='';let title='';
     if(isSel)cls='dp-selected';
+    else if(isFer){cls='dp-weekend';title=getFeriadoName(ds);}
+    else if(isBl){const b=BLOCKED_DATES.find(b=>b.date===ds);cls='dp-blocked';title='Día importante: '+(b?b.reason:'');}
     else if(isWE)cls='dp-weekend';
     const canClick=true;
     html+=`<td class="${cls}" title="${title}" onclick="toggleDate('${ds}')">${d}</td>`;
@@ -445,7 +443,10 @@ function renderDatePicker(){
 function dpNav(delta){dpMonth+=delta;if(dpMonth>11){dpMonth=0;dpYear++;}if(dpMonth<0){dpMonth=11;dpYear--;}renderDatePicker();}
 function toggleDate(ds){
   const idx=selectedDates.indexOf(ds);
-  if(idx>=0)selectedDates.splice(idx,1);else selectedDates.push(ds);
+  if(idx>=0)selectedDates.splice(idx,1);else{
+    selectedDates.push(ds);
+    if(isBlocked(ds)){const b=BLOCKED_DATES.find(b=>b.date===ds);alert('⚠ Día importante: '+ds+' está bloqueado ('+(b&&b.reason?b.reason:'fecha crítica')+').\nPuedes solicitarlo, pero es una fecha clave para el equipo.');}
+  }
   selectedDates.sort();
   document.getElementById('reqDates').value=selectedDates.map(d=>{const dt=new Date(d+'T12:00:00');const mN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return `${dt.getDate()}-${mN[dt.getMonth()]}`;}).join(', ');
   renderDatePicker();
@@ -456,10 +457,14 @@ function updateSelectedDisplay(){
   else{el.innerHTML=`<strong>${selectedDates.length} día(s):</strong> ${selectedDates.map(d=>`<span style="background:#1a237e;color:white;padding:1px 6px;border-radius:3px;margin:2px;display:inline-block;font-size:0.85em">${d} <span onclick="toggleDate('${d}')" style="cursor:pointer;margin-left:3px">x</span></span>`).join('')}`;}
 }
 // ===== INIT =====
-function jsonp(url, callback){
-  const id='_cb'+Date.now();
-  window[id]=function(data){callback(data);delete window[id];document.getElementById(id).remove();};
-  const s=document.createElement('script');s.id=id;s.src=url+'&callback='+id;document.body.appendChild(s);
+function jsonp(url, callback, onError, timeoutMs){
+  const id='_cb'+Date.now()+Math.floor(Math.random()*1000);
+  let done=false;
+  const cleanup=()=>{done=true;clearTimeout(timer);delete window[id];const el=document.getElementById(id);if(el)el.remove();};
+  const fail=()=>{if(done)return;cleanup();if(onError)onError();};
+  const timer=setTimeout(fail,timeoutMs||15000);
+  window[id]=function(data){if(done)return;cleanup();callback(data);};
+  const s=document.createElement('script');s.id=id;s.src=url+(url.includes('?')?'&':'?')+'callback='+id;s.onerror=fail;document.body.appendChild(s);
 }
 
 // ===== FIX: loadData ahora AGREGA datos del Sheet sin borrar los hardcodeados =====
@@ -474,6 +479,8 @@ async function loadData(){
     const vacRows=rows.filter(r=>r.date&&r.person&&r.type!=='BLK');
     // FIX: Only ADD new entries from Sheet that don't already exist in hardcoded data
     // (instead of replacing VACATIONS entirely)
+    vacRows.forEach(r=>{const cp=canonName(r.person);if(!cp){r.person=null;return;}r.person=cp;r.backup=canonName(r.backup)||'';r.chapter=canonName(r.chapter)||r.chapter;});
+    vacRows.splice(0,vacRows.length,...vacRows.filter(r=>r.person));
     vacRows.forEach(r=>{
       const d=String(r.date).substring(0,10);
       const alreadyExists=VACATIONS.some(v=>v.date===d&&v.person===r.person);
@@ -545,7 +552,7 @@ function renderCalendar(){
   const mN=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const dN=['Dom','Lun','Mar','Mie','Jue','Vie','Sab'];
   document.getElementById('calendarMonth').textContent=`${mN[currentMonth]} ${currentYear}`;
-  const calTeam=TEAM.filter(t=>t.role==='QA Lead'||t.role==='Chapter Lead');
+  const calTeam=TEAM.filter(t=>t.role==='QA Engineer'||t.role==='Chapter Lead');
   let html='<table class="cal-table"><thead><tr><th style="text-align:left;min-width:250px">Nombre</th>';
   let maxPerDay=[];
   for(let d=1;d<=days;d++){
@@ -558,7 +565,7 @@ function renderCalendar(){
   }
   html+='</tr></thead><tbody>';
   for(const person of calTeam){
-    html+=`<tr><td class="name-cell" title="${person.celula} - ${person.pod}">${person.name}</td>`;
+    html+=`<tr><td class="name-cell" title="${person.celula}">${person.name}</td>`;
     for(let d=1;d<=days;d++){
       const date=new Date(currentYear,currentMonth,d),ds=fmt(date);
       const vac=VACATIONS.find(v=>v.date===ds&&v.person===person.name);
@@ -608,15 +615,12 @@ function renderCalendar(){
 function populateSelects(){
   const sel=document.getElementById('reqPerson'),bkp=document.getElementById('reqBackup');
   if(sel.options.length>1)return;
-  TEAM.filter(t=>t.role==='QA Lead'||t.role==='Chapter Lead').sort((a,b)=>a.name.localeCompare(b.name)).forEach(p=>{sel.add(new Option(p.role==='Chapter Lead'?`${p.name} (CL)`:p.name,p.name));});
-  const rel=TEAM.filter(t=>t.celula==='Reliability'&&t.role==='QA Lead').sort((a,b)=>a.name.localeCompare(b.name));
-  const oth=TEAM.filter(t=>(t.role==='QA Lead'||t.role==='Chapter Lead')&&t.celula!=='Reliability').sort((a,b)=>a.name.localeCompare(b.name));
-  const g1=document.createElement('optgroup');g1.label='* Reliability (Backup prioritario)';rel.forEach(p=>{g1.appendChild(new Option('* '+p.name,p.name));});bkp.appendChild(g1);
-  const g2=document.createElement('optgroup');g2.label='-- Resto del equipo --';oth.forEach(p=>{g2.appendChild(new Option(p.name,p.name));});bkp.appendChild(g2);
+  TEAM.filter(t=>t.role==='QA Engineer'||t.role==='Chapter Lead').sort((a,b)=>a.name.localeCompare(b.name,'es')).forEach(p=>{sel.add(new Option(p.role==='Chapter Lead'?`${p.name} (CL)`:p.name,p.name));});
+  TEAM.filter(t=>t.role==='QA Engineer'||t.role==='Chapter Lead').sort((a,b)=>a.name.localeCompare(b.name,'es')).forEach(p=>{bkp.add(new Option(p.name,p.name));});
 }
 function updateChapterLead(){
   const person=document.getElementById('reqPerson').value,p=TEAM.find(t=>t.name===person);
-  if(p){document.getElementById('reqCelula').textContent=`${p.celula} - ${p.pod}`;
+  if(p){document.getElementById('reqCelula').textContent=`${p.celula}`;
     if(p.role==='Chapter Lead'){const h=TEAM.find(t=>t.role==='Head Manager');document.getElementById('reqChapter').textContent=h?`${h.name} (Head Manager)`:'N/A';}
     else{const ch=getChapterLead(person);document.getElementById('reqChapter').textContent=ch?`${ch.name} (${ch.email})`:'N/A';}
   }
@@ -631,7 +635,7 @@ function validateRequest(){
   for(const dt of parsed){const ds=fmt(dt);
     if(isWeekend(dt))warnings.push(`${ds} es fin de semana`);
     if(isFeriado(ds))errors.push(`${ds} es feriado`);
-    if(isBlocked(ds)){const r=BLOCKED_DATES.find(b=>b.date===ds);errors.push(`${ds} bloqueado: ${r?r.reason:''}`);}
+    if(isBlocked(ds)){const r=BLOCKED_DATES.find(b=>b.date===ds);warnings.push(`⚠ ${ds} es un día importante (${r&&r.reason?r.reason:'fecha bloqueada'}). Se puede solicitar, pero es una fecha clave.`);}
     if(getVacationsOnDate(ds).length>=MAX_PER_DAY)warnings.push(`${ds} ya tiene ${MAX_PER_DAY}+ personas`);
     const diff=Math.ceil((dt-new Date().setHours(0,0,0,0))/(86400000));
     if(diff<MIN_ADVANCE_DAYS)warnings.push(`${ds}: solo ${diff} días de anticipación (min ${MIN_ADVANCE_DAYS})`);
@@ -653,7 +657,7 @@ function generateEmail(){
   const bkpP=TEAM.find(t=>t.name===backup);let ccList=[HEAD_EMAIL,p.email];if(bkpP)ccList.push(bkpP.email);ccList=[...new Set(ccList.filter(Boolean))];
   const hour=new Date().getHours(),greeting=hour<12?'Buenos días':hour<18?'Buenas tardes':'Buenas noches';
   const subject=`[Vo.Bo. ${typeLabel}] ${person} - ${datesRaw}`;
-  const body=`${greeting},\n\nPor medio del presente se da Vo.Bo. de la solicitud de ${typeLabel.toLowerCase()} para ${person} los días ${datesRaw}.\n\nDETALLE:\n- Solicitante: ${person}\n- Célula: ${p.celula}\n- POD: ${p.pod}\n- Fechas: ${datesRaw}\n- Tipo: ${typeLabel}\n- Backup: ${backup}${comments?'\n- Comentarios: '+comments:''}\n\nEl backup asignado será ${backup}.\n\nSaludos,\n${approver.name}\nQA eCommerce - Aeromexico`;
+  const body=`${greeting},\n\nPor medio del presente se da Vo.Bo. de la solicitud de ${typeLabel.toLowerCase()} para ${person} los días ${datesRaw}.\n\nDETALLE:\n- Solicitante: ${person}\n- Célula: ${p.celula}\n- Fechas: ${datesRaw}\n- Tipo: ${typeLabel}\n- Backup: ${backup}${comments?'\n- Comentarios: '+comments:''}\n\nEl backup asignado será ${backup}.\n\nSaludos,\n${approver.name}\nQA eCommerce - Aeromexico`;
   window.open(`mailto:${to}?cc=${encodeURIComponent(ccList.join(','))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,'_blank');
 }
 // ===== SAVE =====
@@ -662,17 +666,26 @@ function saveRequest(){
   const ch=getChapterLead(person);
   const parsed=datesRaw.split(',').map(s=>s.trim()).filter(Boolean).map(d=>parseDate(d)).filter(Boolean);
   if(!parsed.length){alert('No hay fechas seleccionadas');return;}
+  const important=parsed.map(dt=>fmt(dt)).filter(ds=>isBlocked(ds)).map(ds=>{const b=BLOCKED_DATES.find(b=>b.date===ds);return `- ${ds}: ${b&&b.reason?b.reason:'fecha bloqueada'}`;});
+  if(important.length&&!confirm('⚠ Estás solicitando días importantes:\n'+important.join('\n')+'\n\n¿Deseas continuar?'))return;
   const entries=parsed.map(dt=>({date:fmt(dt),person,type,backup,requestDate:fmt(new Date()),chapter:ch?ch.name:'Head Manager',status:'Pendiente'}));
+  const btn=document.getElementById('btnSave');btn.disabled=true;
+  const finishOk=()=>{
+    entries.forEach(e=>{VACATIONS.push(e);HISTORY.push(e);});
+    alert(`Guardado: ${parsed.length} día(s) para ${person}`);
+    selectedDates=[];document.getElementById('reqDates').value='';renderDatePicker();renderCalendar();
+  };
+  const finishFail=()=>{btn.disabled=false;alert('No se pudo confirmar el guardado en el servidor. Tu solicitud NO se registró. Intenta de nuevo o avisa al administrador.');};
+  const verify=()=>{
+    jsonp(SHEETS_API+'?action=read',function(rows){
+      const ok=Array.isArray(rows)&&entries.every(e=>rows.some(r=>String(r.date).substring(0,10)===e.date&&r.person===e.person));
+      ok?finishOk():finishFail();
+    },finishFail,15000);
+  };
   const params=encodeURIComponent(JSON.stringify(entries));
-  const url=SHEETS_API+'?action=save&data='+params;
-  jsonp(url, function(result){
-    if(result&&result.success){
-      console.log('Guardado en Sheet OK');
-    }
-  });
-  entries.forEach(e=>{VACATIONS.push(e);HISTORY.push(e);});
-  alert(`Guardado: ${parsed.length} día(s) para ${person}`);
-  selectedDates=[];renderDatePicker();renderCalendar();
+  jsonp(SHEETS_API+'?action=save&data='+params,function(result){
+    (result&&result.success)?finishOk():verify();
+  },verify,15000);
 }
 // ===== HISTORY/TEAM/RULES =====
 function fmtDMY(d){if(!d)return '';const parts=String(d).substring(0,10).split('-');if(parts.length===3)return `${parts[2]}/${parts[1]}/${parts[0]}`;return d;}
@@ -708,11 +721,11 @@ function deleteHistoryItem(idx){
 }
 function exportHistory(){let csv='Fecha,Solicitante,Fechas,Tipo,Backup,Chapter,Estado\n';HISTORY.forEach(h=>{csv+=`${h.requestDate||''},"${h.person}","${h.dates}",${h.type},"${h.backup}","${h.chapter||''}",${h.status||''}\n`;});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='vacaciones_export.csv';a.click();}
 function renderTeam(){
-  const grid=document.getElementById('teamGrid');const colors={'Shopping & Booking':'#1565c0','User Management':'#6a1b9a','Day of Travel':'#2e7d32','My Trips':'#FEE685','Reliability':'#00838f','Automation':'#4e342e'};
+  const grid=document.getElementById('teamGrid');const colors={"Jessica Lobato Monzalvo":'#1565c0',"José Benjamín Méndez Gómez":'#00838f',"José Alfonso Santillan Rosete":'#2e7d32'};
   let html='<div class="team-grid">';
   TEAM.filter(t=>t.role==='Head Manager').forEach(p=>{html+=`<div class="team-card" style="border-left-color:#c62828"><span class="role">Head Manager</span><h4>${p.name}</h4><div style="font-size:0.82em">${p.email}</div></div>`;});
-  TEAM.filter(t=>t.role==='Chapter Lead').forEach(p=>{html+=`<div class="team-card" style="border-left-color:#ff6f00"><span class="role">Chapter Lead</span><h4>${p.name}</h4><div style="font-size:0.82em">${p.email}</div><div style="font-size:0.82em"><b>Celulas:</b> ${p.celula}</div></div>`;});
-  TEAM.filter(t=>t.role==='QA Lead').sort((a,b)=>a.celula.localeCompare(b.celula)).forEach(p=>{const c=Object.keys(colors).find(k=>p.celula.includes(k))||'';html+=`<div class="team-card" style="border-left-color:${colors[c]||'#757575'}"><span class="role">${p.celula} - ${p.pod}</span><h4>${p.name}</h4><div style="font-size:0.82em">${p.email}</div></div>`;});
+  TEAM.filter(t=>t.role==='Chapter Lead').forEach(p=>{html+=`<div class="team-card" style="border-left-color:#ff6f00"><span class="role">Chapter Lead</span><h4>${p.name}</h4><div style="font-size:0.82em">${p.email}</div><div style="font-size:0.82em"><b>Células:</b> ${p.celula}</div></div>`;});
+  TEAM.filter(t=>t.role==='QA Engineer').sort((a,b)=>a.celula.localeCompare(b.celula)).forEach(p=>{html+=`<div class="team-card" style="border-left-color:${colors[p.chapter]||'#757575'}"><span class="role">${p.celula}</span><h4>${p.name}</h4><div style="font-size:0.82em">${p.email}</div></div>`;});
   html+='</div>';grid.innerHTML=html;
 }
 function renderRules(){
