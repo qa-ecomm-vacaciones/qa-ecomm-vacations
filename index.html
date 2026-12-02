@@ -443,10 +443,7 @@ function renderDatePicker(){
 function dpNav(delta){dpMonth+=delta;if(dpMonth>11){dpMonth=0;dpYear++;}if(dpMonth<0){dpMonth=11;dpYear--;}renderDatePicker();}
 function toggleDate(ds){
   const idx=selectedDates.indexOf(ds);
-  if(idx>=0)selectedDates.splice(idx,1);else{
-    selectedDates.push(ds);
-    if(isBlocked(ds)){const b=BLOCKED_DATES.find(b=>b.date===ds);alert('⚠ Día importante: '+ds+' está bloqueado ('+(b&&b.reason?b.reason:'fecha crítica')+').\nPuedes solicitarlo, pero es una fecha clave para el equipo.');}
-  }
+  if(idx>=0)selectedDates.splice(idx,1);else selectedDates.push(ds);
   selectedDates.sort();
   document.getElementById('reqDates').value=selectedDates.map(d=>{const dt=new Date(d+'T12:00:00');const mN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return `${dt.getDate()}-${mN[dt.getMonth()]}`;}).join(', ');
   renderDatePicker();
