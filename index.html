@@ -13,7 +13,7 @@ body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f0f2f5;color:#1a1a2e;}
 .nav{background:#283593;padding:0 30px;display:flex;gap:0;}
 .nav button{background:none;border:none;color:rgba(255,255,255,0.7);padding:12px 20px;cursor:pointer;font-size:0.9em;border-bottom:3px solid transparent;transition:all 0.2s;}
 .nav button.active,.nav button:hover{color:white;border-bottom-color:#ffc107;background:rgba(255,255,255,0.1);}
-.container{max-width:1400px;margin:20px auto;padding:0 20px;}
+.container{max-width:1800px;margin:20px auto;padding:0 20px;}
 .panel{display:none;}.panel.active{display:block;}
 .btn-sm{background:#e8eaf6;border:1px solid #c5cae9;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:0.85em;}
 .btn-sm:hover{background:#c5cae9;}
@@ -39,9 +39,9 @@ body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f0f2f5;color:#1a1a2e;}
 .history-table th{background:#1a237e;color:white;padding:10px 8px;text-align:left;}
 .history-table td{padding:8px;border-bottom:1px solid #eee;}
 .cal-table{width:100%;border-collapse:collapse;font-size:0.75em;background:white;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);}
-.cal-table th{background:#020C41;color:white;padding:6px 4px;text-align:center;min-width:28px;position:sticky;top:0;}
-.cal-table td{padding:4px;text-align:center;border:1px solid #ddd;}
-.cal-table td.name-cell{text-align:left;padding-left:8px;font-weight:500;white-space:nowrap;position:sticky;left:0;background:white;min-width:250px;z-index:1;}
+.cal-table th{background:#020C41;color:white;padding:6px 4px;text-align:center;min-width:22px;padding:6px 1px;position:sticky;top:0;}
+.cal-table td{padding:4px 1px;text-align:center;border:1px solid #ddd;}
+.cal-table td.name-cell{text-align:left;padding-left:8px;font-weight:500;white-space:nowrap;position:sticky;left:0;background:white;min-width:200px;z-index:1;}
 .cal-table tr:hover td{background:#f5f5f5;}
 .cal-table tr:hover td.name-cell{background:#e8eaf6;}
 .cal-table tr.total-row td{background:#fff !important;color:#333;}
@@ -115,7 +115,7 @@ body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f0f2f5;color:#1a1a2e;}
   <div class="stats-bar" id="monthStats"></div>
   <div style="display:flex;gap:15px;align-items:flex-start">
     <div id="calendarGrid" style="overflow-x:auto;flex:1"></div>
-    <div id="monthVacPanel" style="min-width:240px;max-width:300px;background:white;border-radius:8px;padding:12px;box-shadow:0 2px 6px rgba(0,0,0,0.08);font-size:0.82em;align-self:flex-start"></div>
+    <div id="monthVacPanel" style="min-width:230px;max-width:260px;background:white;border-radius:8px;padding:12px;box-shadow:0 2px 6px rgba(0,0,0,0.08);font-size:0.82em;align-self:flex-start"></div>
   </div>
   <div style="margin-top:10px;font-size:0.8em">
     <span style="background:#4caf50;color:white;padding:2px 8px;border-radius:3px">V</span> Vacaciones
@@ -558,7 +558,7 @@ function renderCalendar(){
   const dN=['Dom','Lun','Mar','Mie','Jue','Vie','Sab'];
   document.getElementById('calendarMonth').textContent=`${mN[currentMonth]} ${currentYear}`;
   const calTeam=TEAM.filter(t=>t.role==='QA Engineer'||t.role==='Chapter Lead').sort(byName);
-  let html='<table class="cal-table"><thead><tr><th style="text-align:left;min-width:250px">Nombre</th>';
+  let html='<table class="cal-table"><thead><tr><th style="text-align:left;min-width:200px">Nombre</th>';
   let maxPerDay=[];
   for(let d=1;d<=days;d++){
     const date=new Date(currentYear,currentMonth,d),ds=fmt(date);
